@@ -1,8 +1,4 @@
-import {
-  HeadContent,
-  Scripts,
-  createRootRouteWithContext,
-} from "@tanstack/react-router";
+import { HeadContent, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 
@@ -50,9 +46,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body className="font-sans antialiased">
-        <div className="flex min-h-dvh w-full flex-col *:flex-1">
-          {children}
-        </div>
+        <div className="flex min-h-dvh w-full flex-col *:flex-1">{children}</div>
         <TanStackDevtools
           config={{
             position: "bottom-right",
