@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Suspense } from "react";
 
+import AsyncBoundary from "#/components/AsyncBoundary";
 import BackLink from "#/components/BackLink";
 import TransferDetailSkeleton from "#/components/transaction-detail/TransferDetailSkeleton";
 import TransferDetailView from "#/components/transaction-detail/TransferDetailView";
@@ -12,9 +12,13 @@ const TransactionDetailPage = () => {
   return (
     <div className="mx-auto flex w-full max-w-240 flex-col gap-8">
       <BackLink to="/transactions" label="Transactions" />
-      <Suspense fallback={<TransferDetailSkeleton />}>
+      <AsyncBoundary
+        fallback={<TransferDetailSkeleton />}
+        errorTitle="Couldn't load this transaction"
+        resetKeys={[transactionId]}
+      >
         <TransferDetailView transferId={transactionId} />
-      </Suspense>
+      </AsyncBoundary>
     </div>
   );
 };

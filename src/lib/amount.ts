@@ -8,10 +8,16 @@ const sanitizeAmountInput = (value: string): string => {
   return rest.length > 0 ? `${trimmedWhole}.${fraction}` : trimmedWhole;
 };
 
+const formatAmountInput = (value: string): string => {
+  const [whole = "", fraction] = value.split(".");
+  const grouped = whole ? Number(whole).toLocaleString("en-NG") : "";
+  return fraction === undefined ? grouped : `${grouped}.${fraction}`;
+};
+
 const parseAmountInput = (value: string): bigint | null => {
   if (!value || !AMOUNT_PATTERN.test(value)) return null;
   const [whole = "0", fraction = ""] = value.split(".");
   return BigInt(whole || "0") * 100n + BigInt(fraction.padEnd(2, "0") || "0");
 };
 
-export { parseAmountInput, sanitizeAmountInput };
+export { formatAmountInput, parseAmountInput, sanitizeAmountInput };

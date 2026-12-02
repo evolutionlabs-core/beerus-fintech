@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Suspense } from "react";
 
+import AsyncBoundary from "#/components/AsyncBoundary";
 import BalanceCard from "#/components/home/balance/BalanceCard";
 import BalanceCardSkeleton from "#/components/home/balance/BalanceCardSkeleton";
 import HomeGreeting from "#/components/home/HomeGreeting";
@@ -21,23 +21,33 @@ const HomePage = () => (
   <div className="flex flex-col gap-8">
     <div className="flex flex-col gap-5">
       <MobileHeader />
-      <Suspense fallback={<HomeGreetingSkeleton />}>
+      <AsyncBoundary
+        fallback={<HomeGreetingSkeleton />}
+        errorTitle="Couldn't load your account"
+        isCompactError
+      >
         <HomeGreeting />
-      </Suspense>
+      </AsyncBoundary>
     </div>
 
     <div className="flex flex-wrap items-start gap-6">
       <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-10">
-        <Suspense fallback={<BalanceCardSkeleton />}>
+        <AsyncBoundary
+          fallback={<BalanceCardSkeleton />}
+          errorTitle="Couldn't load your balance"
+        >
           <BalanceCard />
-        </Suspense>
+        </AsyncBoundary>
         <RecentTransfers />
       </div>
 
       <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
-        <Suspense fallback={<MonthSummarySkeleton />}>
+        <AsyncBoundary
+          fallback={<MonthSummarySkeleton />}
+          errorTitle="Couldn't load this month's summary"
+        >
           <MonthSummary />
-        </Suspense>
+        </AsyncBoundary>
         <SendAgain />
       </aside>
     </div>

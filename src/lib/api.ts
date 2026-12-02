@@ -30,7 +30,6 @@ const getTransfersByNewest = (): TransferDetail[] =>
 
 const fetchAccountOverview = async (): Promise<AccountOverview> => {
   await simulateLatency(800);
-  throw new Error("test error account overview");
   return {
     name: CUSTOMER.name,
     account_number: CUSTOMER.account_number,

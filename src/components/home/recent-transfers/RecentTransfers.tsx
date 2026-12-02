@@ -1,5 +1,4 @@
-import { Suspense } from "react";
-
+import AsyncBoundary from "#/components/AsyncBoundary";
 import SectionHeader from "#/components/SectionHeader";
 import TransferListSkeleton from "#/components/transfers/TransferListSkeleton";
 
@@ -12,9 +11,12 @@ const RecentTransfers = () => (
       title="Recent transactions"
       link={{ to: "/transactions", label: "View all" }}
     />
-    <Suspense fallback={<TransferListSkeleton label="Loading recent transactions" />}>
+    <AsyncBoundary
+      fallback={<TransferListSkeleton label="Loading recent transactions" />}
+      errorTitle="Couldn't load recent transactions"
+    >
       <RecentTransfersList />
-    </Suspense>
+    </AsyncBoundary>
   </section>
 );
 

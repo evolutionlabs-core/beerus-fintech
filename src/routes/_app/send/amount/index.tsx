@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { Suspense } from "react";
 
+import AsyncBoundary from "#/components/AsyncBoundary";
 import SendAmountFlow from "#/components/send/amount/SendAmountFlow";
 import SendAmountSkeleton from "#/components/send/amount/SendAmountSkeleton";
 import { accountLookupQueryOptions, accountOverviewQueryOptions } from "#/lib/queries";
@@ -16,9 +16,13 @@ const SendAmountPage = () => {
 
   return (
     <div className="mx-auto flex w-full max-w-140 flex-col gap-6">
-      <Suspense fallback={<SendAmountSkeleton />}>
+      <AsyncBoundary
+        fallback={<SendAmountSkeleton />}
+        errorTitle="Couldn't load this recipient"
+        resetKeys={[bank, account]}
+      >
         <SendAmountFlow key={`${bank}:${account}`} accountNumber={account} bankName={bank} />
-      </Suspense>
+      </AsyncBoundary>
     </div>
   );
 };

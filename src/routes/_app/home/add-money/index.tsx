@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Suspense } from "react";
 
+import AsyncBoundary from "#/components/AsyncBoundary";
 import AccountDetails from "#/components/add-money/AccountDetails";
 import AccountDetailsSkeleton from "#/components/add-money/AccountDetailsSkeleton";
 import HowItWorks from "#/components/add-money/HowItWorks";
@@ -21,9 +21,12 @@ const AddMoneyPage = () => (
       </div>
     </div>
 
-    <Suspense fallback={<AccountDetailsSkeleton />}>
+    <AsyncBoundary
+      fallback={<AccountDetailsSkeleton />}
+      errorTitle="Couldn't load your account details"
+    >
       <AccountDetails />
-    </Suspense>
+    </AsyncBoundary>
     <HowItWorks />
     <LatestMoneyIn />
   </div>

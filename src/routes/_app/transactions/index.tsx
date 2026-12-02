@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Suspense } from "react";
 
+import AsyncBoundary from "#/components/AsyncBoundary";
 import TransactionsHeader from "#/components/transactions/TransactionsHeader";
 import TransactionsResults from "#/components/transactions/TransactionsResults";
 import TransactionsResultsSkeleton from "#/components/transactions/TransactionsResultsSkeleton";
@@ -43,9 +43,13 @@ const TransactionsPage = () => {
         filter={filter}
         onChange={(value) => updateSearch({ filter: value === "all" ? undefined : value })}
       />
-      <Suspense fallback={<TransactionsResultsSkeleton />}>
+      <AsyncBoundary
+        fallback={<TransactionsResultsSkeleton />}
+        errorTitle="Couldn't load transactions"
+        resetKeys={[month]}
+      >
         <TransactionsResults month={month} query={q} filter={filter} />
-      </Suspense>
+      </AsyncBoundary>
     </div>
   );
 };

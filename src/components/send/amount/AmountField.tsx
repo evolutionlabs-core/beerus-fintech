@@ -1,6 +1,6 @@
 import { Description, FieldError, InputGroup, Label, TextField } from "@heroui/react";
 
-import { sanitizeAmountInput } from "#/lib/amount";
+import { formatAmountInput, sanitizeAmountInput } from "#/lib/amount";
 import { formatNaira } from "#/lib/format";
 import type { TransferCharges } from "#/lib/transfers";
 
@@ -16,7 +16,7 @@ type AmountFieldProps = {
 
 const AmountField = ({ value, onChange, balance, charges, isOverBalance }: AmountFieldProps) => (
   <TextField
-    value={value}
+    value={formatAmountInput(value)}
     onChange={(next) => onChange(sanitizeAmountInput(next))}
     isInvalid={isOverBalance}
     className="flex flex-col gap-2"
@@ -29,7 +29,7 @@ const AmountField = ({ value, onChange, balance, charges, isOverBalance }: Amoun
       <InputGroup.Input
         inputMode="decimal"
         placeholder="0.00"
-        className="text-[28px] font-medium tabular-nums"
+        className="ps-3 text-[28px] font-medium tabular-nums"
       />
     </InputGroup>
     <QuickAmounts onPick={onChange} />

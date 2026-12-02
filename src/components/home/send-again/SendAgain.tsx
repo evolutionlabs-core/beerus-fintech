@@ -1,5 +1,4 @@
-import { Suspense } from "react";
-
+import AsyncBoundary from "#/components/AsyncBoundary";
 import SectionHeader from "#/components/SectionHeader";
 
 import SendAgainList from "./SendAgainList";
@@ -12,9 +11,9 @@ const SendAgain = () => (
       title="Send again"
       link={{ to: "/send", label: "New transfer" }}
     />
-    <Suspense fallback={<SendAgainSkeleton />}>
+    <AsyncBoundary fallback={<SendAgainSkeleton />} errorTitle="Couldn't load recent recipients">
       <SendAgainList />
-    </Suspense>
+    </AsyncBoundary>
   </section>
 );
 
