@@ -56,4 +56,18 @@ const fetchRecentRecipients = async (limit: number): Promise<Recipient[]> => {
   return [...recipients.values()].slice(0, limit);
 };
 
-export { fetchAccountOverview, fetchMonthSummary, fetchRecentRecipients, fetchRecentTransfers };
+const fetchLatestMoneyIn = async (): Promise<TransferListItem | null> => {
+  await simulateLatency(1200);
+  return (
+    byNewest.find((transfer) => transfer.direction === "in" && transfer.status === "succeeded") ??
+    null
+  );
+};
+
+export {
+  fetchAccountOverview,
+  fetchLatestMoneyIn,
+  fetchMonthSummary,
+  fetchRecentRecipients,
+  fetchRecentTransfers,
+};

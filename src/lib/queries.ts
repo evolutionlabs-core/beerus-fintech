@@ -2,6 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 
 import {
   fetchAccountOverview,
+  fetchLatestMoneyIn,
   fetchMonthSummary,
   fetchRecentRecipients,
   fetchRecentTransfers,
@@ -30,8 +31,14 @@ const recentRecipientsQueryOptions = queryOptions({
   queryFn: () => fetchRecentRecipients(RECENT_RECIPIENTS_LIMIT),
 });
 
+const latestMoneyInQueryOptions = queryOptions({
+  queryKey: ["transfers", "latest-money-in"],
+  queryFn: fetchLatestMoneyIn,
+});
+
 export {
   accountOverviewQueryOptions,
+  latestMoneyInQueryOptions,
   monthSummaryQueryOptions,
   recentRecipientsQueryOptions,
   recentTransfersQueryOptions,

@@ -4,9 +4,14 @@ import LoadingRegion from "#/components/LoadingRegion";
 
 const TITLE_WIDTHS = ["w-[46%]", "w-[58%]", "w-[38%]", "w-[52%]", "w-[44%]"] as const;
 
-const RecentTransfersSkeleton = () => (
-  <LoadingRegion label="Loading recent transactions" className="flex flex-col gap-2">
-    {TITLE_WIDTHS.map((width) => (
+type TransferListSkeletonProps = {
+  label: string;
+  rows?: number;
+};
+
+const TransferListSkeleton = ({ label, rows = TITLE_WIDTHS.length }: TransferListSkeletonProps) => (
+  <LoadingRegion label={label} className="flex flex-col gap-2">
+    {TITLE_WIDTHS.slice(0, rows).map((width) => (
       <div
         key={width}
         className="flex items-center gap-3 rounded-bf-md bg-bf-surface-muted p-4 md:px-6"
@@ -22,4 +27,4 @@ const RecentTransfersSkeleton = () => (
   </LoadingRegion>
 );
 
-export default RecentTransfersSkeleton;
+export default TransferListSkeleton;

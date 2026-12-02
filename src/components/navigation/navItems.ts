@@ -6,11 +6,10 @@ type NavItem = {
   to: NonNullable<LinkProps["to"]>;
   label: string;
   icon: Icon;
-  exact?: boolean;
 };
 
 const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
-  { to: "/", label: "Home", icon: HouseIcon, exact: true },
+  { to: "/home", label: "Home", icon: HouseIcon },
   { to: "/send", label: "Send", icon: ArrowUpRightIcon },
   { to: "/transactions", label: "Transactions", icon: ArrowsDownUpIcon },
 ];

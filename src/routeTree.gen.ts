@@ -11,10 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteRouteImport } from './routes/_app/route'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
-import { Route as AppAddMoneyIndexRouteImport } from './routes/_app/add-money/index'
+import { Route as AppHomeIndexRouteImport } from './routes/_app/home/index'
 import { Route as AppSendIndexRouteImport } from './routes/_app/send/index'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
 import { Route as AppTransactionsIndexRouteImport } from './routes/_app/transactions/index'
+import { Route as AppHomeAddMoneyIndexRouteImport } from './routes/_app/home/add-money/index'
 
 const AppRouteRoute = AppRouteRouteImport.update({
   id: '/_app',
@@ -25,9 +26,9 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRouteRoute,
 } as any)
-const AppAddMoneyIndexRoute = AppAddMoneyIndexRouteImport.update({
-  id: '/add-money/',
-  path: '/add-money/',
+const AppHomeIndexRoute = AppHomeIndexRouteImport.update({
+  id: '/home/',
+  path: '/home/',
   getParentRoute: () => AppRouteRoute,
 } as any)
 const AppSendIndexRoute = AppSendIndexRouteImport.update({
@@ -45,43 +46,59 @@ const AppTransactionsIndexRoute = AppTransactionsIndexRouteImport.update({
   path: '/transactions/',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppHomeAddMoneyIndexRoute = AppHomeAddMoneyIndexRouteImport.update({
+  id: '/home/add-money/',
+  path: '/home/add-money/',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
-  '/add-money/': typeof AppAddMoneyIndexRoute
+  '/home/': typeof AppHomeIndexRoute
   '/send/': typeof AppSendIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
   '/transactions/': typeof AppTransactionsIndexRoute
+  '/home/add-money/': typeof AppHomeAddMoneyIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
-  '/add-money': typeof AppAddMoneyIndexRoute
+  '/home': typeof AppHomeIndexRoute
   '/send': typeof AppSendIndexRoute
   '/settings': typeof AppSettingsIndexRoute
   '/transactions': typeof AppTransactionsIndexRoute
+  '/home/add-money': typeof AppHomeAddMoneyIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteRouteWithChildren
   '/_app/': typeof AppIndexRoute
-  '/_app/add-money/': typeof AppAddMoneyIndexRoute
+  '/_app/home/': typeof AppHomeIndexRoute
   '/_app/send/': typeof AppSendIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
   '/_app/transactions/': typeof AppTransactionsIndexRoute
+  '/_app/home/add-money/': typeof AppHomeAddMoneyIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/add-money/' | '/send/' | '/settings/' | '/transactions/'
+  fullPaths:
+    | '/'
+    | '/home/'
+    | '/send/'
+    | '/settings/'
+    | '/transactions/'
+    | '/home/add-money/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/add-money' | '/send' | '/settings' | '/transactions'
+  to:
+    '/' | '/home' | '/send' | '/settings' | '/transactions' | '/home/add-money'
   id:
     | '__root__'
     | '/_app'
     | '/_app/'
-    | '/_app/add-money/'
+    | '/_app/home/'
     | '/_app/send/'
     | '/_app/settings/'
     | '/_app/transactions/'
+    | '/_app/home/add-money/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -104,11 +121,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
-    '/_app/add-money/': {
-      id: '/_app/add-money/'
-      path: '/add-money'
-      fullPath: '/add-money/'
-      preLoaderRoute: typeof AppAddMoneyIndexRouteImport
+    '/_app/home/': {
+      id: '/_app/home/'
+      path: '/home'
+      fullPath: '/home/'
+      preLoaderRoute: typeof AppHomeIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/_app/send/': {
@@ -132,23 +149,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTransactionsIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/_app/home/add-money/': {
+      id: '/_app/home/add-money/'
+      path: '/home/add-money'
+      fullPath: '/home/add-money/'
+      preLoaderRoute: typeof AppHomeAddMoneyIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
   }
 }
 
 interface AppRouteRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
-  AppAddMoneyIndexRoute: typeof AppAddMoneyIndexRoute
+  AppHomeIndexRoute: typeof AppHomeIndexRoute
   AppSendIndexRoute: typeof AppSendIndexRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
   AppTransactionsIndexRoute: typeof AppTransactionsIndexRoute
+  AppHomeAddMoneyIndexRoute: typeof AppHomeAddMoneyIndexRoute
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppIndexRoute: AppIndexRoute,
-  AppAddMoneyIndexRoute: AppAddMoneyIndexRoute,
+  AppHomeIndexRoute: AppHomeIndexRoute,
   AppSendIndexRoute: AppSendIndexRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
   AppTransactionsIndexRoute: AppTransactionsIndexRoute,
+  AppHomeAddMoneyIndexRoute: AppHomeAddMoneyIndexRoute,
 }
 
 const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(

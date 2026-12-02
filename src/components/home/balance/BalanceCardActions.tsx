@@ -11,7 +11,7 @@ const BalanceCardActions = () => (
       Send
     </Link>
     <Link
-      to="/add-money"
+      to="/home/add-money"
       className={`${ACTION_BASE} border border-bf-on-brand-muted/60 text-bf-on-brand hover:bg-bf-on-brand/10`}
     >
       <PlusIcon size={16} aria-hidden />

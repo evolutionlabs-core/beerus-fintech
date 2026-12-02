@@ -12,7 +12,7 @@ const RecentTransfersEmpty = () => (
     </span>
     <p className="text-bf-button text-bf-ink">No transactions yet</p>
     <p className="text-bf-label font-normal text-bf-ink-muted">Add money to get started.</p>
-    <Link to="/add-money" className={buttonVariants({ variant: "primary", className: "mt-1" })}>
+    <Link to="/home/add-money" className={buttonVariants({ variant: "primary", className: "mt-1" })}>
       Add money
     </Link>
   </div>

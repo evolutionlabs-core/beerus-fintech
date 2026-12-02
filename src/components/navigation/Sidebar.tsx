@@ -13,7 +13,7 @@ const Sidebar = () => (
     aria-label="Main"
     className="sticky top-0 hidden h-dvh w-62 shrink-0 flex-col gap-8 overflow-y-auto border-r border-bf-line bg-bf-surface-muted px-4 py-6 md:flex"
   >
-    <Link to="/" className="self-start px-3">
+    <Link to="/home" className="self-start px-3">
       <BeerusBrand />
     </Link>
 
