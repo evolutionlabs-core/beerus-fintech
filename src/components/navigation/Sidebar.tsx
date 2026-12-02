@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 
 import BeerusBrand from "#/components/brand/BeerusBrand";
-import { PLACEHOLDER_USER } from "#/lib/user";
+import { CUSTOMER } from "#/lib/data";
 
 import DarkModeSwitch from "./DarkModeSwitch";
 import { PRIMARY_NAV_ITEMS, SETTINGS_NAV_ITEM } from "./navItems";
@@ -18,7 +18,7 @@ const Sidebar = () => (
     </Link>
 
     <nav aria-label="Pages">
-      <ul className="flex flex-col gap-1">
+      <ul className="flex flex-col gap-2">
         {PRIMARY_NAV_ITEMS.map((item) => (
           <li key={item.to}>
             <SidebarLink item={item} />
@@ -30,7 +30,7 @@ const Sidebar = () => (
     <div className="mt-auto flex flex-col gap-1">
       <DarkModeSwitch />
       <SidebarLink item={SETTINGS_NAV_ITEM} />
-      <SidebarUser name={PLACEHOLDER_USER.name} />
+      <SidebarUser name={CUSTOMER.name} />
     </div>
   </aside>
 );

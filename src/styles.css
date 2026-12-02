@@ -137,6 +137,10 @@
   --switch-control-bg: var(--color-bf-line);
 }
 
+.button {
+  border-radius: var(--radius-bf-md);
+}
+
 :root[data-theme="light"] {
   color-scheme: light;
 }

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteRouteImport } from './routes/_app/route'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppAddMoneyIndexRouteImport } from './routes/_app/add-money/index'
 import { Route as AppSendIndexRouteImport } from './routes/_app/send/index'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
 import { Route as AppTransactionsIndexRouteImport } from './routes/_app/transactions/index'
@@ -22,6 +23,11 @@ const AppRouteRoute = AppRouteRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppAddMoneyIndexRoute = AppAddMoneyIndexRouteImport.update({
+  id: '/add-money/',
+  path: '/add-money/',
   getParentRoute: () => AppRouteRoute,
 } as any)
 const AppSendIndexRoute = AppSendIndexRouteImport.update({
@@ -42,12 +48,14 @@ const AppTransactionsIndexRoute = AppTransactionsIndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/add-money/': typeof AppAddMoneyIndexRoute
   '/send/': typeof AppSendIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
   '/transactions/': typeof AppTransactionsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
+  '/add-money': typeof AppAddMoneyIndexRoute
   '/send': typeof AppSendIndexRoute
   '/settings': typeof AppSettingsIndexRoute
   '/transactions': typeof AppTransactionsIndexRoute
@@ -56,19 +64,21 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteRouteWithChildren
   '/_app/': typeof AppIndexRoute
+  '/_app/add-money/': typeof AppAddMoneyIndexRoute
   '/_app/send/': typeof AppSendIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
   '/_app/transactions/': typeof AppTransactionsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/send/' | '/settings/' | '/transactions/'
+  fullPaths: '/' | '/add-money/' | '/send/' | '/settings/' | '/transactions/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/send' | '/settings' | '/transactions'
+  to: '/' | '/add-money' | '/send' | '/settings' | '/transactions'
   id:
     | '__root__'
     | '/_app'
     | '/_app/'
+    | '/_app/add-money/'
     | '/_app/send/'
     | '/_app/settings/'
     | '/_app/transactions/'
@@ -92,6 +102,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/add-money/': {
+      id: '/_app/add-money/'
+      path: '/add-money'
+      fullPath: '/add-money/'
+      preLoaderRoute: typeof AppAddMoneyIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/_app/send/': {
@@ -120,6 +137,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
+  AppAddMoneyIndexRoute: typeof AppAddMoneyIndexRoute
   AppSendIndexRoute: typeof AppSendIndexRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
   AppTransactionsIndexRoute: typeof AppTransactionsIndexRoute
@@ -127,6 +145,7 @@ interface AppRouteRouteChildren {
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppIndexRoute: AppIndexRoute,
+  AppAddMoneyIndexRoute: AppAddMoneyIndexRoute,
   AppSendIndexRoute: AppSendIndexRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
   AppTransactionsIndexRoute: AppTransactionsIndexRoute,
