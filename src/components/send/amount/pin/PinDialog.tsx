@@ -67,7 +67,9 @@ const PinDialog = ({ onClose, onVerified }: PinDialogProps) => {
         <Modal.Dialog className="gap-6 p-6 sm:max-w-100">
           <Modal.CloseTrigger />
           <Modal.Header className="flex flex-col items-center gap-1 text-center">
-            <Modal.Heading className="text-xl font-medium text-bf-ink">Enter your PIN</Modal.Heading>
+            <Modal.Heading className="text-xl font-medium text-bf-ink">
+              Enter your PIN
+            </Modal.Heading>
             {!isLocked && (
               <p className="text-bf-label font-normal text-bf-ink-muted">
                 Confirm this transfer with your 4-digit PIN.

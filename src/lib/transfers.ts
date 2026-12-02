@@ -132,7 +132,11 @@ const getTransferProgress = (transfer: TransferDetail): ProgressStep[] => {
 
   if (transfer.direction === "in") {
     return [
-      { title: `Sent by ${transfer.counterparty_name}`, detail: `${startedAt} · ${bank}`, state: "done" },
+      {
+        title: `Sent by ${transfer.counterparty_name}`,
+        detail: `${startedAt} · ${bank}`,
+        state: "done",
+      },
       {
         title: "Credited to your account",
         detail: `${completedAt} · +${formatNaira(transfer.amount_minor)}`,

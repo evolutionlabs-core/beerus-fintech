@@ -4,6 +4,7 @@ import { routeTree } from "./routeTree.gen";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 
 import { getContext } from "./integrations/tanstack-query/root-provider";
+import DefaultErrorComponent from "./components/DefaultErrorComponent";
 import DefaultNotFoundComponent from "./components/DefaultNotFoundComponent";
 
 export function getRouter() {
@@ -16,6 +17,7 @@ export function getRouter() {
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
     defaultNotFoundComponent: DefaultNotFoundComponent,
+    defaultErrorComponent: DefaultErrorComponent,
   });
 
   setupRouterSsrQueryIntegration({ router, queryClient: context.queryClient });

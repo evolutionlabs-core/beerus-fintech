@@ -26,7 +26,12 @@ const PinKeypad = ({ onDigit, onDelete, isDisabled }: PinKeypadProps) => (
       </Button>
     ))}
     <span aria-hidden />
-    <Button variant="ghost" isDisabled={isDisabled} onPress={() => onDigit("0")} className={KEY_CLASSES}>
+    <Button
+      variant="ghost"
+      isDisabled={isDisabled}
+      onPress={() => onDigit("0")}
+      className={KEY_CLASSES}
+    >
       0
     </Button>
     <Button

@@ -6,7 +6,10 @@ const ACTION_BASE =
 
 const BalanceCardActions = () => (
   <div className="relative flex flex-wrap gap-2">
-    <Link to="/send" className={`${ACTION_BASE} bg-bf-on-brand text-bf-brand hover:bg-bf-on-brand/90`}>
+    <Link
+      to="/send"
+      className={`${ACTION_BASE} bg-bf-on-brand text-bf-brand hover:bg-bf-on-brand/90`}
+    >
       <ArrowUpRightIcon size={16} aria-hidden />
       Send
     </Link>

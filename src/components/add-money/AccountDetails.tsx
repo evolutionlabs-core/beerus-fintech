@@ -11,7 +11,10 @@ const AccountDetails = () => {
 
   return (
     <>
-      <section aria-label="Your account details" className="rounded-bf-lg bg-bf-surface-muted px-6 py-2">
+      <section
+        aria-label="Your account details"
+        className="rounded-bf-lg bg-bf-surface-muted px-6 py-2"
+      >
         <dl className="flex flex-col">
           <AccountDetailRow label="Account name">{account.name}</AccountDetailRow>
           <AccountDetailRow

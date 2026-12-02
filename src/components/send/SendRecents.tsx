@@ -17,7 +17,12 @@ const SendRecents = () => (
     <Link
       to="/send"
       search={{ newRecipient: "bank" }}
-      className={buttonVariants({ variant: "primary", size: "lg", fullWidth: true, className: "h-12" })}
+      className={buttonVariants({
+        variant: "primary",
+        size: "lg",
+        fullWidth: true,
+        className: "h-12",
+      })}
     >
       <PlusIcon size={16} aria-hidden />
       Send to new recipient

@@ -15,7 +15,10 @@ const BalanceCardSkeleton = () => (
     </div>
     <div className="flex flex-col gap-2.5">
       <Skeleton animationType="pulse" className={`h-3 w-30 rounded-bf-sm ${ON_BRAND}`} />
-      <Skeleton animationType="pulse" className={`h-10 w-64 max-w-full rounded-bf-md ${ON_BRAND}`} />
+      <Skeleton
+        animationType="pulse"
+        className={`h-10 w-64 max-w-full rounded-bf-md ${ON_BRAND}`}
+      />
     </div>
     <div className="flex gap-2">
       <Skeleton animationType="pulse" className={`h-10 w-26 rounded-bf-md ${ON_BRAND}`} />

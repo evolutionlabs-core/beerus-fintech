@@ -30,13 +30,23 @@ const SendSuccess = ({ transfer }: SendSuccessProps) => (
       <Link
         to="/transactions/$transaction_id"
         params={{ transaction_id: transfer.id }}
-        className={buttonVariants({ variant: "outline", size: "lg", fullWidth: true, className: "h-12" })}
+        className={buttonVariants({
+          variant: "outline",
+          size: "lg",
+          fullWidth: true,
+          className: "h-12",
+        })}
       >
         View receipt
       </Link>
       <Link
         to="/home"
-        className={buttonVariants({ variant: "primary", size: "lg", fullWidth: true, className: "h-12" })}
+        className={buttonVariants({
+          variant: "primary",
+          size: "lg",
+          fullWidth: true,
+          className: "h-12",
+        })}
       >
         Done
       </Link>

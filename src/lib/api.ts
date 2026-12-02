@@ -24,10 +24,13 @@ const simulateLatency = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
 const getTransfersByNewest = (): TransferDetail[] =>
-  [...TRANSFERS].sort((a, b) => b.created_at.getTime() - a.created_at.getTime());
+  [...TRANSFERS].sort(
+    (a, b) => b.created_at.getTime() - a.created_at.getTime(),
+  );
 
 const fetchAccountOverview = async (): Promise<AccountOverview> => {
   await simulateLatency(800);
+  throw new Error("test error account overview");
   return {
     name: CUSTOMER.name,
     account_number: CUSTOMER.account_number,
@@ -36,7 +39,9 @@ const fetchAccountOverview = async (): Promise<AccountOverview> => {
   };
 };
 
-const fetchRecentTransfers = async (limit: number): Promise<TransferListItem[]> => {
+const fetchRecentTransfers = async (
+  limit: number,
+): Promise<TransferListItem[]> => {
   await simulateLatency(1400);
   return getTransfersByNewest().slice(0, limit);
 };
@@ -45,14 +50,21 @@ const fetchMonthSummary = async (): Promise<MonthSummary> => {
   await simulateLatency(1100);
   const month = toMonthKey(new Date());
   const settled = TRANSFERS.filter(
-    (transfer) => transfer.status === "succeeded" && toMonthKey(transfer.created_at) === month,
+    (transfer) =>
+      transfer.status === "succeeded" &&
+      toMonthKey(transfer.created_at) === month,
   );
-  const sum = (values: bigint[]): bigint => values.reduce((total, value) => total + value, 0n);
+  const sum = (values: bigint[]): bigint =>
+    values.reduce((total, value) => total + value, 0n);
 
   return {
     month,
-    money_in_minor: sum(settled.filter((t) => t.direction === "in").map((t) => t.amount_minor)),
-    money_out_minor: sum(settled.filter((t) => t.direction === "out").map((t) => t.amount_minor)),
+    money_in_minor: sum(
+      settled.filter((t) => t.direction === "in").map((t) => t.amount_minor),
+    ),
+    money_out_minor: sum(
+      settled.filter((t) => t.direction === "out").map((t) => t.amount_minor),
+    ),
     charges_minor: sum(settled.map((t) => t.fee_minor + t.stamp_duty_minor)),
   };
 };
@@ -62,7 +74,10 @@ const fetchRecentRecipients = async (limit: number): Promise<Recipient[]> => {
   const recipients = new Map<string, Recipient>();
 
   for (const transfer of getTransfersByNewest()) {
-    if (transfer.direction !== "out" || recipients.has(transfer.counterparty_account_number)) {
+    if (
+      transfer.direction !== "out" ||
+      recipients.has(transfer.counterparty_account_number)
+    ) {
       continue;
     }
     recipients.set(transfer.counterparty_account_number, {
@@ -78,14 +93,20 @@ const fetchRecentRecipients = async (limit: number): Promise<Recipient[]> => {
 const fetchLatestMoneyIn = async (): Promise<TransferListItem | null> => {
   await simulateLatency(1200);
   return (
-    getTransfersByNewest().find((transfer) => transfer.direction === "in" && transfer.status === "succeeded") ??
-    null
+    getTransfersByNewest().find(
+      (transfer) =>
+        transfer.direction === "in" && transfer.status === "succeeded",
+    ) ?? null
   );
 };
 
-const fetchTransfersByMonth = async (month: string): Promise<TransferListItem[]> => {
+const fetchTransfersByMonth = async (
+  month: string,
+): Promise<TransferListItem[]> => {
   await simulateLatency(1300);
-  return getTransfersByNewest().filter((transfer) => toMonthKey(transfer.created_at) === month);
+  return getTransfersByNewest().filter(
+    (transfer) => toMonthKey(transfer.created_at) === month,
+  );
 };
 
 const fetchTransfer = async (id: string): Promise<TransferDetail | null> => {
@@ -98,7 +119,10 @@ const fetchBanks = async (): Promise<Bank[]> => {
   return BANKS;
 };
 
-const lookupAccount = async (bankName: string, accountNumber: string): Promise<Recipient | null> => {
+const lookupAccount = async (
+  bankName: string,
+  accountNumber: string,
+): Promise<Recipient | null> => {
   await simulateLatency(900);
   const name = ACCOUNT_DIRECTORY[bankName]?.[accountNumber];
   if (!name) return null;
@@ -120,7 +144,10 @@ const createTransfer = async ({
   narration,
 }: NewTransfer): Promise<TransferDetail> => {
   await simulateLatency(1200);
-  const { total } = calculateCharges(amount_minor, recipient.counterparty_bank_name === BANK_NAME);
+  const { total } = calculateCharges(
+    amount_minor,
+    recipient.counterparty_bank_name === BANK_NAME,
+  );
   if (total > ACCOUNT.balance_minor) throw new Error("Insufficient balance");
 
   const transfer = toTransfer({

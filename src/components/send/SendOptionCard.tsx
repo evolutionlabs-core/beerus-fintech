@@ -13,7 +13,13 @@ type SendOptionCardProps = {
   badge?: string;
 };
 
-const SendOptionCard = ({ network, icon: OptionIcon, title, description, badge }: SendOptionCardProps) => (
+const SendOptionCard = ({
+  network,
+  icon: OptionIcon,
+  title,
+  description,
+  badge,
+}: SendOptionCardProps) => (
   <Link
     to="/send"
     search={{ newRecipient: network }}
@@ -27,7 +33,12 @@ const SendOptionCard = ({ network, icon: OptionIcon, title, description, badge }
         <OptionIcon size={20} />
       </span>
       {badge && (
-        <Chip color="success" variant="soft" size="sm" className="rounded-bf-sm px-2 text-bf-badge md:order-3">
+        <Chip
+          color="success"
+          variant="soft"
+          size="sm"
+          className="rounded-bf-sm px-2 text-bf-badge md:order-3"
+        >
           {badge}
         </Chip>
       )}
@@ -36,7 +47,11 @@ const SendOptionCard = ({ network, icon: OptionIcon, title, description, badge }
       <span className="text-bf-label md:text-bf-button">{title}</span>
       <span className="hidden text-bf-meta text-bf-ink-muted md:block">{description}</span>
     </span>
-    <CaretRightIcon size={16} aria-hidden className="hidden shrink-0 text-bf-ink-muted md:order-4 md:block" />
+    <CaretRightIcon
+      size={16}
+      aria-hidden
+      className="hidden shrink-0 text-bf-ink-muted md:order-4 md:block"
+    />
   </Link>
 );
 

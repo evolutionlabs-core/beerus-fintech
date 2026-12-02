@@ -20,7 +20,10 @@ const BankComboBox = ({ value, onChange }: BankComboBoxProps) => {
     >
       <Label className="text-bf-label text-bf-ink">Bank</Label>
       <ComboBox.InputGroup className="h-12">
-        <Input placeholder={isPending ? "Loading banks…" : "Choose bank"} className="text-bf-body" />
+        <Input
+          placeholder={isPending ? "Loading banks…" : "Choose bank"}
+          className="text-bf-body"
+        />
         <ComboBox.Trigger />
       </ComboBox.InputGroup>
       <ComboBox.Popover>

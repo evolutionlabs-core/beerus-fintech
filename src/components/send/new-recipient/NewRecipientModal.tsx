@@ -21,7 +21,12 @@ type LookupInput = {
   bankName: string | null;
 };
 
-const toAccountLookup = ({ isComplete, isFetching, recipient, bankName }: LookupInput): AccountLookup => {
+const toAccountLookup = ({
+  isComplete,
+  isFetching,
+  recipient,
+  bankName,
+}: LookupInput): AccountLookup => {
   if (!isComplete || !bankName) return { status: "idle" };
   if (isFetching) return { status: "checking" };
   if (recipient) return { status: "found", recipient };

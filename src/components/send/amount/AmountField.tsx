@@ -23,7 +23,9 @@ const AmountField = ({ value, onChange, balance, charges, isOverBalance }: Amoun
   >
     <Label className="text-bf-label text-bf-ink">Amount</Label>
     <InputGroup className="h-16">
-      <InputGroup.Prefix className="ps-4.5 text-[28px] font-medium text-bf-ink-muted">₦</InputGroup.Prefix>
+      <InputGroup.Prefix className="ps-4.5 text-[28px] font-medium text-bf-ink-muted">
+        ₦
+      </InputGroup.Prefix>
       <InputGroup.Input
         inputMode="decimal"
         placeholder="0.00"
