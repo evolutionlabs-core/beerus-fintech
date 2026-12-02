@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router";
+
 import { formatSignedNaira } from "#/lib/format";
 import { getTransferMeta } from "#/lib/transfers";
 import type { TransferListItem } from "#/lib/types";
@@ -13,7 +15,11 @@ const TransferRow = ({ transfer }: TransferRowProps) => {
   const amountTone = transfer.direction === "in" ? "text-bf-credit" : "text-bf-ink";
 
   return (
-    <div className="flex items-center gap-3 rounded-bf-md bg-bf-surface-muted p-4 md:px-6">
+    <Link
+      to="/transactions/$transaction_id"
+      params={{ transaction_id: transfer.id }}
+      className="flex cursor-pointer items-center gap-3 rounded-bf-md bg-bf-surface-muted p-4 transition-colors hover:bg-bf-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bf-brand-text md:px-6"
+    >
       <TransferIcon direction={transfer.direction} />
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-bf-body text-bf-ink">{transfer.counterparty_name}</span>
@@ -25,7 +31,7 @@ const TransferRow = ({ transfer }: TransferRowProps) => {
         </span>
         <TransferStatusChip status={transfer.status} />
       </div>
-    </div>
+    </Link>
   );
 };
 

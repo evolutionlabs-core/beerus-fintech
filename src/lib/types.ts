@@ -27,4 +27,6 @@ type MonthSummary = {
   charges_minor: bigint;
 };
 
-export type { AccountOverview, MonthSummary, Recipient, TransferListItem };
+type TransferDetail = Omit<Transfer, "customer_id" | "idempotency_key">;
+
+export type { AccountOverview, MonthSummary, Recipient, TransferDetail, TransferListItem };

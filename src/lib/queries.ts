@@ -6,6 +6,8 @@ import {
   fetchMonthSummary,
   fetchRecentRecipients,
   fetchRecentTransfers,
+  fetchTransfer,
+  fetchTransfersByMonth,
 } from "./api";
 
 const RECENT_TRANSFERS_LIMIT = 6;
@@ -36,9 +38,23 @@ const latestMoneyInQueryOptions = queryOptions({
   queryFn: fetchLatestMoneyIn,
 });
 
+const transfersByMonthQueryOptions = (month: string) =>
+  queryOptions({
+    queryKey: ["transfers", "month", month],
+    queryFn: () => fetchTransfersByMonth(month),
+  });
+
+const transferQueryOptions = (id: string) =>
+  queryOptions({
+    queryKey: ["transfers", "detail", id],
+    queryFn: () => fetchTransfer(id),
+  });
+
 export {
   accountOverviewQueryOptions,
   latestMoneyInQueryOptions,
+  transferQueryOptions,
+  transfersByMonthQueryOptions,
   monthSummaryQueryOptions,
   recentRecipientsQueryOptions,
   recentTransfersQueryOptions,

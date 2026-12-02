@@ -15,19 +15,26 @@ const TONES = {
   out: "bg-bf-surface text-bf-ink",
 } as const satisfies Record<Direction, string>;
 
+const SIZES = {
+  md: { box: "size-10", icon: 18 },
+  lg: { box: "size-14", icon: 24 },
+} as const;
+
 type TransferIconProps = {
   direction: Direction;
+  size?: keyof typeof SIZES;
 };
 
-const TransferIcon = ({ direction }: TransferIconProps) => {
+const TransferIcon = ({ direction, size = "md" }: TransferIconProps) => {
   const DirectionIcon = ICONS[direction];
+  const { box, icon } = SIZES[size];
 
   return (
     <span
       aria-hidden
-      className={`flex size-10 shrink-0 items-center justify-center rounded-bf-full ${TONES[direction]}`}
+      className={`flex shrink-0 items-center justify-center rounded-bf-full ${box} ${TONES[direction]}`}
     >
-      <DirectionIcon size={18} />
+      <DirectionIcon size={icon} />
     </span>
   );
 };

@@ -6,21 +6,24 @@ import { useCopyToClipboard } from "#/hooks/useCopyToClipboard";
 type CopyValueButtonProps = {
   value: string;
   valueName: string;
+  isIconOnly?: boolean;
 };
 
-const CopyValueButton = ({ value, valueName }: CopyValueButtonProps) => {
+const CopyValueButton = ({ value, valueName, isIconOnly = false }: CopyValueButtonProps) => {
   const { isCopied, copy } = useCopyToClipboard();
+  const Icon = isCopied ? CheckIcon : CopyIcon;
 
   return (
     <Button
       size="sm"
-      variant="outline"
+      variant={isIconOnly ? "ghost" : "outline"}
+      isIconOnly={isIconOnly}
       onPress={() => copy(value)}
       aria-label={isCopied ? `${valueName} copied` : `Copy ${valueName}`}
-      className="shrink-0 bg-bf-surface"
+      className={isIconOnly ? "shrink-0 text-bf-ink-muted" : "shrink-0 bg-bf-surface"}
     >
-      {isCopied ? <CheckIcon size={16} aria-hidden /> : <CopyIcon size={16} aria-hidden />}
-      {isCopied ? "Copied" : "Copy"}
+      <Icon size={16} aria-hidden />
+      {!isIconOnly && (isCopied ? "Copied" : "Copy")}
     </Button>
   );
 };

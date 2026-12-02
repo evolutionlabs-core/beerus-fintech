@@ -1,6 +1,12 @@
 import { ACCOUNT, BANK_NAME, CUSTOMER, TRANSFERS } from "./data";
 import { toMonthKey } from "./format";
-import type { AccountOverview, MonthSummary, Recipient, TransferListItem } from "./types";
+import type {
+  AccountOverview,
+  MonthSummary,
+  Recipient,
+  TransferDetail,
+  TransferListItem,
+} from "./types";
 
 const simulateLatency = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));
@@ -64,9 +70,21 @@ const fetchLatestMoneyIn = async (): Promise<TransferListItem | null> => {
   );
 };
 
+const fetchTransfersByMonth = async (month: string): Promise<TransferListItem[]> => {
+  await simulateLatency(1300);
+  return byNewest.filter((transfer) => toMonthKey(transfer.created_at) === month);
+};
+
+const fetchTransfer = async (id: string): Promise<TransferDetail | null> => {
+  await simulateLatency(900);
+  return TRANSFERS.find((transfer) => transfer.id === id) ?? null;
+};
+
 export {
   fetchAccountOverview,
   fetchLatestMoneyIn,
+  fetchTransfer,
+  fetchTransfersByMonth,
   fetchMonthSummary,
   fetchRecentRecipients,
   fetchRecentTransfers,

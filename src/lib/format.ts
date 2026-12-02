@@ -27,6 +27,12 @@ const dayAndMonth = new Intl.DateTimeFormat("en-GB", {
 
 const monthName = new Intl.DateTimeFormat("en-GB", { month: "long", timeZone: "UTC" });
 
+const monthYear = new Intl.DateTimeFormat("en-GB", {
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
 const dateKey = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE });
 
 const hour = new Intl.DateTimeFormat("en-GB", {
@@ -66,6 +72,35 @@ const toDateKey = (date: Date): string => dateKey.format(date);
 
 const toMonthKey = (date: Date): string => toDateKey(date).slice(0, 7);
 
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+const MONTH_KEY_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+const monthKeyToDate = (monthKey: string): Date => new Date(`${monthKey}-01T00:00:00Z`);
+
+const formatMonthYear = (monthKey: string): string => monthYear.format(monthKeyToDate(monthKey));
+
+const isMonthKey = (value: unknown): value is string =>
+  typeof value === "string" && MONTH_KEY_PATTERN.test(value);
+
+const getRecentMonthKeys = (count: number, now: Date): string[] => {
+  const [year = 0, month = 1] = toMonthKey(now).split("-").map(Number);
+  return Array.from({ length: count }, (_, offset) =>
+    new Date(Date.UTC(year, month - 1 - offset, 1)).toISOString().slice(0, 7),
+  );
+};
+
+const formatDayLabel = (date: Date, now: Date): string => {
+  const key = toDateKey(date);
+  if (key === toDateKey(now)) return "Today";
+  if (key === toDateKey(new Date(now.getTime() - ONE_DAY_MS))) return "Yesterday";
+  return formatShortDate(date);
+};
+
+const formatDayAndTime = (date: Date, now: Date): string =>
+  `${formatDayLabel(date, now)}, ${formatTime(date)}`;
+
+const formatDateTime = (date: Date): string => `${formatShortDate(date)}, ${formatTime(date)}`;
+
 const getGreeting = (date: Date): string => {
   const currentHour = Number(hour.format(date));
   if (currentHour < 12) return "Good morning";
@@ -74,8 +109,14 @@ const getGreeting = (date: Date): string => {
 };
 
 export {
+  formatDateTime,
+  formatDayAndTime,
+  formatDayLabel,
   formatLongDate,
   formatMonthName,
+  formatMonthYear,
+  getRecentMonthKeys,
+  isMonthKey,
   formatNaira,
   formatShortDate,
   formatSignedNaira,

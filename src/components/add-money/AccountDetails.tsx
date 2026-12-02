@@ -1,10 +1,10 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 
+import CopyValueButton from "#/components/CopyValueButton";
 import { accountOverviewQueryOptions } from "#/lib/queries";
 
 import AccountDetailRow from "./AccountDetailRow";
 import AddMoneyActions from "./AddMoneyActions";
-import CopyValueButton from "./CopyValueButton";
 
 const AccountDetails = () => {
   const { data: account } = useSuspenseQuery(accountOverviewQueryOptions);

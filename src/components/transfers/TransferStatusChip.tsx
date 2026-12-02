@@ -5,19 +5,18 @@ import type { Transfer } from "#/db/schema";
 type Status = Transfer["status"];
 
 const STATUS_CHIPS = {
+  succeeded: { label: "Successful", color: "success" },
   pending: { label: "Pending", color: "warning" },
   failed: { label: "Failed", color: "danger" },
-} as const satisfies Record<
-  Exclude<Status, "succeeded">,
-  { label: string; color: "warning" | "danger" }
->;
+} as const satisfies Record<Status, { label: string; color: "success" | "warning" | "danger" }>;
 
 type TransferStatusChipProps = {
   status: Status;
+  showSuccess?: boolean;
 };
 
-const TransferStatusChip = ({ status }: TransferStatusChipProps) => {
-  if (status === "succeeded") return null;
+const TransferStatusChip = ({ status, showSuccess = false }: TransferStatusChipProps) => {
+  if (status === "succeeded" && !showSuccess) return null;
 
   const { label, color } = STATUS_CHIPS[status];
 

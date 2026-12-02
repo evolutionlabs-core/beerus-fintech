@@ -10,8 +10,6 @@ const getDbURL = createServerOnlyFn(() => {
   return url;
 });
 
-// Reuse the pool across Vite HMR reloads in dev, otherwise every edit opens a new pool
-// and Postgres eventually runs out of connections.
 const globalForDb = globalThis as typeof globalThis & { __pgPool?: Pool };
 
 const pool = globalForDb.__pgPool ?? new Pool({ connectionString: getDbURL() });
