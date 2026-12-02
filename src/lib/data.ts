@@ -1,5 +1,8 @@
 import type { Account, Customer, Transfer } from "#/db/schema";
 
+import { calculateCharges } from "./transfers";
+import type { Bank } from "./types";
+
 const naira = (amount: number): bigint => BigInt(Math.round(amount * 100));
 
 const atDaysAgo = (days: number, hours: number, minutes: number): Date => {
@@ -35,28 +38,41 @@ type StubTransfer = Pick<
   | "narration"
 > & { id: string; amount: number; createdAt: Date };
 
-const BANK_CODES: Record<string, string> = {
-  "Bank A": "000001",
-  "Bank B": "000002",
-  "Bank C": "000003",
-  "Bank D": "000004",
+const BANKS: Bank[] = [
+  { code: "000001", name: "Bank A" },
+  { code: "000002", name: "Bank B" },
+  { code: "000003", name: "Bank C" },
+  { code: "000004", name: "Bank D" },
+  { code: "000005", name: "Bank E" },
+];
+
+const ACCOUNT_DIRECTORY: Record<string, Record<string, string>> = {
+  "Bank A": { "0000000003": "Chidi Okeke", "0000000052": "Femi Adeyemi" },
+  "Bank B": { "0000000011": "Tunde Bello", "0000000032": "Emeka Nwosu" },
+  "Bank C": { "0000000021": "Ngozi Eze", "0000000041": "Kunle Ade" },
+  "Bank D": { "0000000044": "Bola Ade" },
+  "Bank E": { "0000000061": "Zainab Musa" },
 };
 
-const STAMP_DUTY_THRESHOLD = naira(10_000);
+const TRANSFER_PIN = "1234";
+
+const getBankCode = (bankName: string): string =>
+  BANKS.find((bank) => bank.name === bankName)?.code ?? "000000";
 
 const toTransfer = ({ id, amount, createdAt, ...fields }: StubTransfer): Transfer => {
   const amountMinor = naira(amount);
   const isOutgoing = fields.direction === "out";
+  const charges = calculateCharges(amountMinor, fields.counterparty_bank_name === BANK_NAME);
 
   return {
     ...fields,
     id,
     customer_id: CUSTOMER.id,
-    channel: "nip",
+    channel: fields.counterparty_bank_name === BANK_NAME ? "internal" : "nip",
     amount_minor: amountMinor,
-    fee_minor: isOutgoing ? naira(10) : 0n,
-    stamp_duty_minor: amountMinor >= STAMP_DUTY_THRESHOLD ? naira(50) : 0n,
-    counterparty_bank_code: BANK_CODES[fields.counterparty_bank_name] ?? "000000",
+    fee_minor: isOutgoing ? charges.fee : 0n,
+    stamp_duty_minor: charges.stampDuty,
+    counterparty_bank_code: getBankCode(fields.counterparty_bank_name),
     idempotency_key: `idem_${id}`,
     session_id: `sess_${id}`,
     failure_reason: fields.status === "failed" ? "Recipient bank unavailable" : null,
@@ -66,6 +82,17 @@ const toTransfer = ({ id, amount, createdAt, ...fields }: StubTransfer): Transfe
 };
 
 const STUB_TRANSFERS: StubTransfer[] = [
+  {
+    id: "9a7e3c10-0007-4d6b-8f00-000000000007",
+    direction: "out",
+    status: "failed",
+    counterparty_name: "Kunle Ade",
+    counterparty_account_number: "0000000041",
+    counterparty_bank_name: "Bank C",
+    narration: "School fees",
+    amount: 5_000,
+    createdAt: atDaysAgo(0, 8, 7),
+  },
   {
     id: "9a7e3c10-0006-4d6b-8f00-000000000006",
     direction: "out",
@@ -136,4 +163,15 @@ const STUB_TRANSFERS: StubTransfer[] = [
 
 const TRANSFERS: Transfer[] = STUB_TRANSFERS.map(toTransfer);
 
-export { ACCOUNT, BANK_NAME, CUSTOMER, TRANSFERS };
+export {
+  ACCOUNT,
+  ACCOUNT_DIRECTORY,
+  BANK_NAME,
+  BANKS,
+  CUSTOMER,
+  TRANSFER_PIN,
+  TRANSFERS,
+  naira,
+  toTransfer,
+};
+export type { StubTransfer };

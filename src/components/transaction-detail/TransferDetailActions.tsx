@@ -14,7 +14,14 @@ type TransferDetailActionsProps = {
 const TransferDetailActions = ({ transfer, account }: TransferDetailActionsProps) => (
   <div className="flex flex-wrap gap-2">
     <ShareReceiptModal transfer={transfer} account={account} />
-    <Link to="/send" className={buttonVariants({ variant: "primary" })}>
+    <Link
+      to="/send/amount"
+      search={{
+        account: transfer.counterparty_account_number,
+        bank: transfer.counterparty_bank_name,
+      }}
+      className={buttonVariants({ variant: "primary" })}
+    >
       <ArrowUpRightIcon size={16} aria-hidden />
       {transfer.status === "failed" ? "Try again" : "Send again"}
     </Link>

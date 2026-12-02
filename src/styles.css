@@ -39,6 +39,10 @@
   --shadow-bf-segment: 0 1px 2px rgb(18 19 22 / 0.08);
   --shadow-bf-popover: 0 8px 24px rgb(18 19 22 / 0.08);
 
+  --text-bf-display: 44px;
+  --text-bf-display--line-height: 52px;
+  --text-bf-display--font-weight: 500;
+  --text-bf-display--letter-spacing: -0.02em;
   --text-bf-page-title: 36px;
   --text-bf-page-title--line-height: 44px;
   --text-bf-page-title--font-weight: 400;

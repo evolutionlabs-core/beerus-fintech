@@ -7,20 +7,28 @@ import { getInitials } from "#/lib/user";
 
 type RecipientRowProps = {
   recipient: Recipient;
+  className?: string;
 };
 
-const RecipientRow = ({ recipient }: RecipientRowProps) => (
+const RecipientRow = ({
+  recipient,
+  className = "rounded-bf-md bg-bf-surface-muted px-5 py-3.5",
+}: RecipientRowProps) => (
   <Link
-    to="/send"
-    className="flex items-center gap-3 rounded-bf-md bg-bf-surface-muted px-5 py-3.5 text-bf-ink transition-colors hover:bg-bf-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bf-brand-text"
+    to="/send/amount"
+    search={{
+      account: recipient.counterparty_account_number,
+      bank: recipient.counterparty_bank_name,
+    }}
+    className={`flex cursor-pointer items-center gap-3 text-bf-ink transition-colors hover:bg-bf-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bf-brand-text ${className}`}
   >
-    <Avatar color="accent" variant="soft" aria-hidden>
+    <Avatar color="accent" variant="soft" aria-hidden className="md:size-11">
       <Avatar.Fallback className="text-bf-meta font-semibold">
         {getInitials(recipient.counterparty_name)}
       </Avatar.Fallback>
     </Avatar>
     <span className="flex min-w-0 flex-1 flex-col">
-      <span className="truncate text-bf-body">{recipient.counterparty_name}</span>
+      <span className="truncate text-bf-button">{recipient.counterparty_name}</span>
       <span className="text-bf-meta text-bf-ink-muted tabular-nums">
         {recipient.counterparty_account_number} · {recipient.counterparty_bank_name}
       </span>

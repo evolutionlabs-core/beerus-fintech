@@ -1,10 +1,45 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import PageTitle from "#/components/PageTitle";
+import NewRecipientModal from "#/components/send/new-recipient/NewRecipientModal";
+import SendHeader from "#/components/send/SendHeader";
+import SendOptions from "#/components/send/SendOptions";
+import SendRecents from "#/components/send/SendRecents";
+import { accountOverviewQueryOptions, sendRecentRecipientsQueryOptions } from "#/lib/queries";
+import { isSendNetwork } from "#/lib/send";
+import type { SendNetwork } from "#/lib/send";
 
-const SendPage = () => <PageTitle>Send</PageTitle>;
+type SendSearch = {
+  newRecipient?: SendNetwork;
+};
+
+const SendPage = () => {
+  const { newRecipient } = Route.useSearch();
+  const navigate = Route.useNavigate();
+
+  return (
+    <div className="mx-auto flex w-full max-w-220 flex-col gap-5 md:gap-7">
+      <SendHeader />
+      <SendOptions />
+      <SendRecents />
+      {newRecipient && (
+        <NewRecipientModal
+          key={newRecipient}
+          network={newRecipient}
+          onClose={() => navigate({ search: {}, replace: true })}
+        />
+      )}
+    </div>
+  );
+};
 
 export const Route = createFileRoute("/_app/send/")({
-  head: () => ({ meta: [{ title: "Send · Beerus" }] }),
+  validateSearch: (search: Record<string, unknown>): SendSearch => ({
+    newRecipient: isSendNetwork(search.newRecipient) ? search.newRecipient : undefined,
+  }),
+  loader: ({ context: { queryClient } }): void => {
+    queryClient.prefetchQuery(accountOverviewQueryOptions);
+    queryClient.prefetchQuery(sendRecentRecipientsQueryOptions);
+  },
+  head: () => ({ meta: [{ title: "Send money · Beerus" }] }),
   component: SendPage,
 });

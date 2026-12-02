@@ -2,6 +2,8 @@ import { queryOptions } from "@tanstack/react-query";
 
 import {
   fetchAccountOverview,
+  fetchBanks,
+  lookupAccount,
   fetchLatestMoneyIn,
   fetchMonthSummary,
   fetchRecentRecipients,
@@ -11,7 +13,6 @@ import {
 } from "./api";
 
 const RECENT_TRANSFERS_LIMIT = 6;
-const RECENT_RECIPIENTS_LIMIT = 3;
 
 const accountOverviewQueryOptions = queryOptions({
   queryKey: ["account", "overview"],
@@ -28,10 +29,15 @@ const monthSummaryQueryOptions = queryOptions({
   queryFn: fetchMonthSummary,
 });
 
-const recentRecipientsQueryOptions = queryOptions({
-  queryKey: ["recipients", "recent", RECENT_RECIPIENTS_LIMIT],
-  queryFn: () => fetchRecentRecipients(RECENT_RECIPIENTS_LIMIT),
-});
+const recentRecipientsQueryOptions = (limit: number) =>
+  queryOptions({
+    queryKey: ["recipients", "recent", limit],
+    queryFn: () => fetchRecentRecipients(limit),
+  });
+
+const sendAgainRecipientsQueryOptions = recentRecipientsQueryOptions(3);
+
+const sendRecentRecipientsQueryOptions = recentRecipientsQueryOptions(5);
 
 const latestMoneyInQueryOptions = queryOptions({
   queryKey: ["transfers", "latest-money-in"],
@@ -50,12 +56,28 @@ const transferQueryOptions = (id: string) =>
     queryFn: () => fetchTransfer(id),
   });
 
+const banksQueryOptions = queryOptions({
+  queryKey: ["banks"],
+  queryFn: fetchBanks,
+  staleTime: Number.POSITIVE_INFINITY,
+});
+
+const accountLookupQueryOptions = (bankName: string, accountNumber: string) =>
+  queryOptions({
+    queryKey: ["account-lookup", bankName, accountNumber],
+    queryFn: () => lookupAccount(bankName, accountNumber),
+    staleTime: 5 * 60 * 1000,
+  });
+
 export {
+  accountLookupQueryOptions,
   accountOverviewQueryOptions,
+  banksQueryOptions,
   latestMoneyInQueryOptions,
   transferQueryOptions,
   transfersByMonthQueryOptions,
   monthSummaryQueryOptions,
-  recentRecipientsQueryOptions,
+  sendAgainRecipientsQueryOptions,
+  sendRecentRecipientsQueryOptions,
   recentTransfersQueryOptions,
 };

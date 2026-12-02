@@ -23,7 +23,7 @@ const TransferStatusNotice = ({ transfer }: TransferStatusNoticeProps) => {
 
   if (transfer.status === "failed") {
     return (
-      <StatusNotice tone="neutral" icon={ArrowCounterClockwiseIcon}>
+      <StatusNotice tone="credit" icon={ArrowCounterClockwiseIcon}>
         {formatNaira(getTotalDebited(transfer))} was refunded to your account.
       </StatusNotice>
     );

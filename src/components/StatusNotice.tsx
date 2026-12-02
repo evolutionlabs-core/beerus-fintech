@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 const TONES = {
   pending: "bg-bf-pending-tint text-bf-pending",
-  neutral: "bg-bf-surface-muted text-bf-ink",
+  credit: "bg-bf-credit-soft text-bf-credit",
 } as const;
 
 type StatusNoticeProps = {

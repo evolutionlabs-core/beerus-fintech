@@ -17,12 +17,36 @@ type TransfersSummary = {
   count: number;
 };
 
+type TransferCharges = {
+  fee: bigint;
+  stampDuty: bigint;
+  total: bigint;
+};
+
 type ProgressStepState = "done" | "current" | "upcoming" | "failed";
 
 type ProgressStep = {
   title: string;
   detail?: string;
   state: ProgressStepState;
+};
+
+const FREE_TRANSFER_LIMIT_MINOR = 500_000n;
+const LOW_FEE_LIMIT_MINOR = 5_000_000n;
+const LOW_FEE_MINOR = 1_000n;
+const HIGH_FEE_MINOR = 5_000n;
+const STAMP_DUTY_THRESHOLD_MINOR = 1_000_000n;
+const STAMP_DUTY_MINOR = 5_000n;
+
+const getTransferFee = (amount: bigint, isInternal: boolean): bigint => {
+  if (isInternal || amount <= FREE_TRANSFER_LIMIT_MINOR) return 0n;
+  return amount <= LOW_FEE_LIMIT_MINOR ? LOW_FEE_MINOR : HIGH_FEE_MINOR;
+};
+
+const calculateCharges = (amount: bigint, isInternal: boolean): TransferCharges => {
+  const fee = getTransferFee(amount, isInternal);
+  const stampDuty = amount >= STAMP_DUTY_THRESHOLD_MINOR ? STAMP_DUTY_MINOR : 0n;
+  return { fee, stampDuty, total: amount + fee + stampDuty };
 };
 
 const isTransferFilter = (value: unknown): value is TransferFilter =>
@@ -155,6 +179,7 @@ const getTransferProgress = (transfer: TransferDetail): ProgressStep[] => {
 
 export {
   TRANSFER_FILTERS,
+  calculateCharges,
   filterTransfers,
   getTotalDebited,
   getTransferHeadline,
@@ -164,4 +189,11 @@ export {
   isTransferFilter,
   summarizeTransfers,
 };
-export type { ProgressStep, ProgressStepState, TransferDayGroup, TransferFilter, TransfersSummary };
+export type {
+  ProgressStep,
+  ProgressStepState,
+  TransferCharges,
+  TransferDayGroup,
+  TransferFilter,
+  TransfersSummary,
+};

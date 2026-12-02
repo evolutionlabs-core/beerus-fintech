@@ -1,10 +1,10 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 
 import RecipientRow from "#/components/recipients/RecipientRow";
-import { recentRecipientsQueryOptions } from "#/lib/queries";
+import { sendAgainRecipientsQueryOptions } from "#/lib/queries";
 
 const SendAgainList = () => {
-  const { data: recipients } = useSuspenseQuery(recentRecipientsQueryOptions);
+  const { data: recipients } = useSuspenseQuery(sendAgainRecipientsQueryOptions);
 
   if (recipients.length === 0) {
     return (

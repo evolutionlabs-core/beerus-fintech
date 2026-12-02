@@ -13,7 +13,7 @@ import MobileHeader from "#/components/navigation/MobileHeader";
 import {
   accountOverviewQueryOptions,
   monthSummaryQueryOptions,
-  recentRecipientsQueryOptions,
+  sendAgainRecipientsQueryOptions,
   recentTransfersQueryOptions,
 } from "#/lib/queries";
 
@@ -50,7 +50,7 @@ export const Route = createFileRoute("/_app/home/")({
     queryClient.prefetchQuery(accountOverviewQueryOptions);
     queryClient.prefetchQuery(recentTransfersQueryOptions);
     queryClient.prefetchQuery(monthSummaryQueryOptions);
-    queryClient.prefetchQuery(recentRecipientsQueryOptions);
+    queryClient.prefetchQuery(sendAgainRecipientsQueryOptions);
   },
   component: HomePage,
 });

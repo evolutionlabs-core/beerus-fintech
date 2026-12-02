@@ -28,7 +28,7 @@ const TransferReceipt = ({ transfer, account }: TransferReceiptProps) => {
           <span className="text-bf-meta text-bf-on-brand-muted">Transfer receipt</span>
         </div>
         <div className="flex flex-col gap-1.5">
-          <span className="text-[44px] leading-[52px] font-medium tracking-[-0.02em] tabular-nums">
+          <span className="text-bf-display tabular-nums">
             {formatNaira(transfer.amount_minor)}
           </span>
           <span className="flex items-center gap-2 text-bf-label font-normal text-bf-on-brand-muted">

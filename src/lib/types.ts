@@ -29,4 +29,23 @@ type MonthSummary = {
 
 type TransferDetail = Omit<Transfer, "customer_id" | "idempotency_key">;
 
-export type { AccountOverview, MonthSummary, Recipient, TransferDetail, TransferListItem };
+type Bank = {
+  code: Transfer["counterparty_bank_code"];
+  name: Transfer["counterparty_bank_name"];
+};
+
+type NewTransfer = {
+  recipient: Recipient;
+  amount_minor: Transfer["amount_minor"];
+  narration: Transfer["narration"];
+};
+
+export type {
+  AccountOverview,
+  Bank,
+  MonthSummary,
+  NewTransfer,
+  Recipient,
+  TransferDetail,
+  TransferListItem,
+};
