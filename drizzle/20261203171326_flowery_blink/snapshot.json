@@ -3,85 +3,55 @@
   "version": "10",
   "dialect": "postgres",
   "id": "bcf6d848-c9e5-42b3-828a-0b34abb797ab",
-  "prevIds": [
-    "00000000-0000-0000-0000-000000000000"
-  ],
+  "prevIds": ["00000000-0000-0000-0000-000000000000"],
   "footprints": [
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "account_kind"
-      ],
+      "statementTarget": ["enum", "public", "account_kind"],
       "writes": [
         "s|enum|public.account_kind",
         "n|enum|public.account_kind",
         "e|enum|public.account_kind",
         "n|type|public.account_kind"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "transfer_channel"
-      ],
+      "statementTarget": ["enum", "public", "transfer_channel"],
       "writes": [
         "s|enum|public.transfer_channel",
         "n|enum|public.transfer_channel",
         "e|enum|public.transfer_channel",
         "n|type|public.transfer_channel"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "direction"
-      ],
+      "statementTarget": ["enum", "public", "direction"],
       "writes": [
         "s|enum|public.direction",
         "n|enum|public.direction",
         "e|enum|public.direction",
         "n|type|public.direction"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "transfer_status"
-      ],
+      "statementTarget": ["enum", "public", "transfer_status"],
       "writes": [
         "s|enum|public.transfer_status",
         "n|enum|public.transfer_status",
         "e|enum|public.transfer_status",
         "n|type|public.transfer_status"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "accounts"
-      ],
+      "statementTarget": ["table", "public", "accounts"],
       "writes": [
         "s|tbl|public.accounts",
         "n|tbl|public.accounts",
@@ -91,18 +61,11 @@
         "n|rel|public.accounts_pkey",
         "n|rel|public.accounts_customer_id_key"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.account_kind"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.account_kind"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "customers"
-      ],
+      "statementTarget": ["table", "public", "customers"],
       "writes": [
         "s|tbl|public.customers",
         "n|tbl|public.customers",
@@ -112,17 +75,11 @@
         "n|rel|public.customers_pkey",
         "n|rel|public.customers_account_number_key"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "entries"
-      ],
+      "statementTarget": ["table", "public", "entries"],
       "writes": [
         "s|tbl|public.entries",
         "n|tbl|public.entries",
@@ -132,17 +89,11 @@
         "n|rel|public.entries_pkey",
         "n|rel|public.entries_idempotency_key_key"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "lines"
-      ],
+      "statementTarget": ["table", "public", "lines"],
       "writes": [
         "s|tbl|public.lines",
         "n|tbl|public.lines",
@@ -151,17 +102,11 @@
         "n|type|public.lines",
         "n|rel|public.lines_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "transfers"
-      ],
+      "statementTarget": ["table", "public", "transfers"],
       "writes": [
         "s|tbl|public.transfers",
         "n|tbl|public.transfers",
@@ -181,92 +126,51 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "accounts",
-        "system_account_kind_idx"
-      ],
+      "statementTarget": ["index", "public", "accounts", "system_account_kind_idx"],
       "writes": [
         "s|idx|public.system_account_kind_idx",
         "n|idx|public.system_account_kind_idx",
         "e|idx|public.system_account_kind_idx",
         "n|rel|public.system_account_kind_idx"
       ],
-      "reads": [
-        "n|tbl|public.accounts",
-        "n|sch|public",
-        "n|col|public.accounts.account_kind"
-      ]
+      "reads": ["n|tbl|public.accounts", "n|sch|public", "n|col|public.accounts.account_kind"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "entries",
-        "entries_transfer_id_idx"
-      ],
+      "statementTarget": ["index", "public", "entries", "entries_transfer_id_idx"],
       "writes": [
         "s|idx|public.entries_transfer_id_idx",
         "n|idx|public.entries_transfer_id_idx",
         "e|idx|public.entries_transfer_id_idx",
         "n|rel|public.entries_transfer_id_idx"
       ],
-      "reads": [
-        "n|tbl|public.entries",
-        "n|sch|public",
-        "n|col|public.entries.transfer_id"
-      ]
+      "reads": ["n|tbl|public.entries", "n|sch|public", "n|col|public.entries.transfer_id"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "lines",
-        "lines_entry_id_idx"
-      ],
+      "statementTarget": ["index", "public", "lines", "lines_entry_id_idx"],
       "writes": [
         "s|idx|public.lines_entry_id_idx",
         "n|idx|public.lines_entry_id_idx",
         "e|idx|public.lines_entry_id_idx",
         "n|rel|public.lines_entry_id_idx"
       ],
-      "reads": [
-        "n|tbl|public.lines",
-        "n|sch|public",
-        "n|col|public.lines.entry_id"
-      ]
+      "reads": ["n|tbl|public.lines", "n|sch|public", "n|col|public.lines.entry_id"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "lines",
-        "lines_account_id_idx"
-      ],
+      "statementTarget": ["index", "public", "lines", "lines_account_id_idx"],
       "writes": [
         "s|idx|public.lines_account_id_idx",
         "n|idx|public.lines_account_id_idx",
         "e|idx|public.lines_account_id_idx",
         "n|rel|public.lines_account_id_idx"
       ],
-      "reads": [
-        "n|tbl|public.lines",
-        "n|sch|public",
-        "n|col|public.lines.account_id"
-      ]
+      "reads": ["n|tbl|public.lines", "n|sch|public", "n|col|public.lines.account_id"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "transfers",
-        "transfers_customer_id_created_at_idx"
-      ],
+      "statementTarget": ["index", "public", "transfers", "transfers_customer_id_created_at_idx"],
       "writes": [
         "s|idx|public.transfers_customer_id_created_at_idx",
         "n|idx|public.transfers_customer_id_created_at_idx",
@@ -282,31 +186,18 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "transfers",
-        "transfers_status_idx"
-      ],
+      "statementTarget": ["index", "public", "transfers", "transfers_status_idx"],
       "writes": [
         "s|idx|public.transfers_status_idx",
         "n|idx|public.transfers_status_idx",
         "e|idx|public.transfers_status_idx",
         "n|rel|public.transfers_status_idx"
       ],
-      "reads": [
-        "n|tbl|public.transfers",
-        "n|sch|public",
-        "n|col|public.transfers.status"
-      ]
+      "reads": ["n|tbl|public.transfers", "n|sch|public", "n|col|public.transfers.status"]
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "accounts"
-      ],
+      "statementTarget": ["table", "public", "accounts"],
       "writes": [
         "s|fk|public.accounts.accounts_customer_id_customers_id_fkey",
         "n|fk|public.accounts.accounts_customer_id_customers_id_fkey",
@@ -325,11 +216,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "entries"
-      ],
+      "statementTarget": ["table", "public", "entries"],
       "writes": [
         "s|fk|public.entries.entries_transfer_id_transfers_id_fkey",
         "n|fk|public.entries.entries_transfer_id_transfers_id_fkey",
@@ -348,11 +235,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "lines"
-      ],
+      "statementTarget": ["table", "public", "lines"],
       "writes": [
         "s|fk|public.lines.lines_entry_id_entries_id_fkey",
         "n|fk|public.lines.lines_entry_id_entries_id_fkey",
@@ -371,11 +254,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "lines"
-      ],
+      "statementTarget": ["table", "public", "lines"],
       "writes": [
         "s|fk|public.lines.lines_account_id_accounts_id_fkey",
         "n|fk|public.lines.lines_account_id_accounts_id_fkey",
@@ -394,11 +273,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "transfers"
-      ],
+      "statementTarget": ["table", "public", "transfers"],
       "writes": [
         "s|fk|public.transfers.transfers_customer_id_customers_id_fkey",
         "n|fk|public.transfers.transfers_customer_id_customers_id_fkey",
@@ -450,42 +325,25 @@
     {
       "schema": "public",
       "name": "account_kind",
-      "values": [
-        "customer",
-        "pool",
-        "in_flight",
-        "fees",
-        "stamp_duty",
-        "bank_charges"
-      ],
+      "values": ["customer", "pool", "in_flight", "fees", "stamp_duty", "bank_charges"],
       "entityType": "enums"
     },
     {
       "schema": "public",
       "name": "transfer_channel",
-      "values": [
-        "nip",
-        "internal"
-      ],
+      "values": ["nip", "internal"],
       "entityType": "enums"
     },
     {
       "schema": "public",
       "name": "direction",
-      "values": [
-        "in",
-        "out"
-      ],
+      "values": ["in", "out"],
       "entityType": "enums"
     },
     {
       "schema": "public",
       "name": "transfer_status",
-      "values": [
-        "pending",
-        "succeeded",
-        "failed"
-      ],
+      "values": ["pending", "succeeded", "failed"],
       "entityType": "enums"
     },
     {
@@ -1062,14 +920,10 @@
       "table": "accounts",
       "name": "accounts_customer_id_customers_id_fkey",
       "nameExplicit": false,
-      "columns": [
-        "customer_id"
-      ],
+      "columns": ["customer_id"],
       "schemaTo": "public",
       "tableTo": "customers",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "entityType": "fks"
@@ -1079,14 +933,10 @@
       "table": "entries",
       "name": "entries_transfer_id_transfers_id_fkey",
       "nameExplicit": false,
-      "columns": [
-        "transfer_id"
-      ],
+      "columns": ["transfer_id"],
       "schemaTo": "public",
       "tableTo": "transfers",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "entityType": "fks"
@@ -1096,14 +946,10 @@
       "table": "lines",
       "name": "lines_entry_id_entries_id_fkey",
       "nameExplicit": false,
-      "columns": [
-        "entry_id"
-      ],
+      "columns": ["entry_id"],
       "schemaTo": "public",
       "tableTo": "entries",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "entityType": "fks"
@@ -1113,14 +959,10 @@
       "table": "lines",
       "name": "lines_account_id_accounts_id_fkey",
       "nameExplicit": false,
-      "columns": [
-        "account_id"
-      ],
+      "columns": ["account_id"],
       "schemaTo": "public",
       "tableTo": "accounts",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "entityType": "fks"
@@ -1130,14 +972,10 @@
       "table": "transfers",
       "name": "transfers_customer_id_customers_id_fkey",
       "nameExplicit": false,
-      "columns": [
-        "customer_id"
-      ],
+      "columns": ["customer_id"],
       "schemaTo": "public",
       "tableTo": "customers",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "entityType": "fks"
@@ -1146,9 +984,7 @@
       "schema": "public",
       "table": "accounts",
       "name": "accounts_pkey",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -1156,9 +992,7 @@
       "schema": "public",
       "table": "customers",
       "name": "customers_pkey",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -1166,9 +1000,7 @@
       "schema": "public",
       "table": "entries",
       "name": "entries_pkey",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -1176,9 +1008,7 @@
       "schema": "public",
       "table": "lines",
       "name": "lines_pkey",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -1186,9 +1016,7 @@
       "schema": "public",
       "table": "transfers",
       "name": "transfers_pkey",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -1197,9 +1025,7 @@
       "table": "accounts",
       "name": "accounts_customer_id_key",
       "nameExplicit": false,
-      "columns": [
-        "customer_id"
-      ],
+      "columns": ["customer_id"],
       "nullsNotDistinct": false,
       "entityType": "uniques"
     },
@@ -1208,9 +1034,7 @@
       "table": "customers",
       "name": "customers_account_number_key",
       "nameExplicit": false,
-      "columns": [
-        "account_number"
-      ],
+      "columns": ["account_number"],
       "nullsNotDistinct": false,
       "entityType": "uniques"
     },
@@ -1219,9 +1043,7 @@
       "table": "entries",
       "name": "entries_idempotency_key_key",
       "nameExplicit": false,
-      "columns": [
-        "idempotency_key"
-      ],
+      "columns": ["idempotency_key"],
       "nullsNotDistinct": false,
       "entityType": "uniques"
     },
@@ -1230,9 +1052,7 @@
       "table": "transfers",
       "name": "transfers_idempotency_key_key",
       "nameExplicit": false,
-      "columns": [
-        "idempotency_key"
-      ],
+      "columns": ["idempotency_key"],
       "nullsNotDistinct": false,
       "entityType": "uniques"
     },
@@ -1241,9 +1061,7 @@
       "table": "transfers",
       "name": "transfers_session_id_key",
       "nameExplicit": false,
-      "columns": [
-        "session_id"
-      ],
+      "columns": ["session_id"],
       "nullsNotDistinct": false,
       "entityType": "uniques"
     },
