@@ -17,15 +17,6 @@ const simulateLatency = (ms: number): Promise<void> =>
 const getTransfersByNewest = (): TransferDetail[] =>
   [...TRANSFERS].sort((a, b) => b.created_at.getTime() - a.created_at.getTime());
 
-const fetchLatestMoneyIn = async (): Promise<TransferListItem | null> => {
-  await simulateLatency(1200);
-  return (
-    getTransfersByNewest().find(
-      (transfer) => transfer.direction === "in" && transfer.status === "succeeded",
-    ) ?? null
-  );
-};
-
 const fetchTransfersByMonth = async (month: string): Promise<TransferListItem[]> => {
   await simulateLatency(1300);
   return getTransfersByNewest().filter((transfer) => toMonthKey(transfer.created_at) === month);
@@ -89,7 +80,6 @@ export {
   fetchBanks,
   lookupAccount,
   verifyPin,
-  fetchLatestMoneyIn,
   fetchTransfer,
   fetchTransfersByMonth,
 };
