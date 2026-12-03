@@ -1,7 +1,6 @@
 import { Button } from "@heroui/react";
 
 import BackLink from "#/components/BackLink";
-import type { TransferCharges } from "#/lib/transfers";
 import type { Recipient } from "#/lib/types";
 
 import AmountField from "./AmountField";
@@ -15,7 +14,6 @@ type SendAmountFormProps = {
   narration: string;
   onNarrationChange: (value: string) => void;
   balance: bigint;
-  charges: TransferCharges;
   isOverBalance: boolean;
   canContinue: boolean;
   onContinue: () => void;
@@ -28,7 +26,6 @@ const SendAmountForm = ({
   narration,
   onNarrationChange,
   balance,
-  charges,
   isOverBalance,
   canContinue,
   onContinue,
@@ -40,7 +37,6 @@ const SendAmountForm = ({
       value={amountInput}
       onChange={onAmountChange}
       balance={balance}
-      charges={charges}
       isOverBalance={isOverBalance}
     />
     <NarrationField value={narration} onChange={onNarrationChange} />

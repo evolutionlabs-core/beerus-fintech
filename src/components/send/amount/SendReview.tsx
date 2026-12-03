@@ -1,13 +1,13 @@
 import { Button } from "@heroui/react";
 import { CaretLeftIcon } from "@phosphor-icons/react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import DetailList from "#/components/DetailList";
 import DetailRow from "#/components/DetailRow";
-import { createTransfer } from "#/lib/api";
 import { formatNaira } from "#/lib/format";
-import type { TransferCharges } from "#/lib/transfers";
+import { chargesQueryOptions } from "#/lib/queries";
+import { sendMoney } from "#/lib/send.functions";
 import type { Recipient, TransferDetail } from "#/lib/types";
 
 import PinDialog from "./pin/PinDialog";
@@ -15,29 +15,39 @@ import PinDialog from "./pin/PinDialog";
 type SendReviewProps = {
   recipient: Recipient;
   amount: bigint;
-  charges: TransferCharges;
+  balance: bigint;
   narration: string;
   onEdit: () => void;
   onSent: (transfer: TransferDetail) => void;
 };
 
-const SendReview = ({ recipient, amount, charges, narration, onEdit, onSent }: SendReviewProps) => {
+const formatCharge = (value: bigint | undefined): string =>
+  value === undefined ? "…" : formatNaira(value);
+
+const SendReview = ({ recipient, amount, balance, narration, onEdit, onSent }: SendReviewProps) => {
   const [isPinOpen, setIsPinOpen] = useState(false);
   const queryClient = useQueryClient();
+  const transfer = {
+    bankCode: recipient.counterparty_bank_code,
+    accountNumber: recipient.counterparty_account_number,
+    amountMinor: amount,
+  };
+  const { data: charges, isError: isChargesError } = useQuery(chargesQueryOptions(transfer));
+  const isOverBalance = charges !== undefined && charges.total > balance;
 
   const send = useMutation({
-    mutationFn: createTransfer,
-    onSuccess: (transfer) => {
+    mutationFn: () => sendMoney({ data: { ...transfer, narration } }),
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["transfers"] });
       queryClient.invalidateQueries({ queryKey: ["account"] });
       queryClient.invalidateQueries({ queryKey: ["recipients"] });
-      onSent(transfer);
     },
+    onSuccess: onSent,
   });
 
   const confirm = (): void => {
     setIsPinOpen(false);
-    send.mutate({ recipient, amount_minor: amount, narration });
+    send.mutate();
   };
 
   return (
@@ -62,11 +72,11 @@ const SendReview = ({ recipient, amount, charges, narration, onEdit, onSent }: S
         <DetailRow label="Account">
           {recipient.counterparty_account_number} · {recipient.counterparty_bank_name}
         </DetailRow>
-        <DetailRow label="Fee">{formatNaira(charges.fee)}</DetailRow>
-        <DetailRow label="Stamp duty">{formatNaira(charges.stampDuty)}</DetailRow>
+        <DetailRow label="Fee (incl. VAT)">{formatCharge(charges?.fee)}</DetailRow>
+        <DetailRow label="Stamp duty">{formatCharge(charges?.stampDuty)}</DetailRow>
         <DetailRow label="Narration">{narration || "None"}</DetailRow>
         <DetailRow label="Total" isTotal>
-          {formatNaira(charges.total)}
+          {formatCharge(charges?.total)}
         </DetailRow>
       </DetailList>
 
@@ -74,15 +84,28 @@ const SendReview = ({ recipient, amount, charges, narration, onEdit, onSent }: S
         size="lg"
         fullWidth
         isPending={send.isPending}
+        isDisabled={!charges || isOverBalance}
         onPress={() => setIsPinOpen(true)}
         className="h-12"
       >
-        {send.isPending ? "Sending…" : `Send ${formatNaira(charges.total)}`}
+        {send.isPending ? "Sending…" : `Send ${formatCharge(charges?.total)}`}
       </Button>
+
+      {isChargesError && (
+        <p role="alert" className="text-center text-bf-meta text-bf-danger">
+          We couldn't get the fee for this transfer. Go back and try again.
+        </p>
+      )}
+
+      {isOverBalance && (
+        <p role="alert" className="text-center text-bf-meta text-bf-danger">
+          With fees, this is more than your available balance.
+        </p>
+      )}
 
       {send.isError && (
         <p role="alert" className="text-center text-bf-meta text-bf-danger">
-          We couldn't send this transfer. Your money hasn't left your account. Try again.
+          {send.error.message}
         </p>
       )}
 

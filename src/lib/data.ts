@@ -1,4 +1,4 @@
-import type { Account, Customer, Transfer } from "#/db/schema";
+import type { Customer, Transfer } from "#/db/schema";
 
 import { calculateCharges } from "./transfers";
 import type { Bank } from "./types";
@@ -21,13 +21,6 @@ const CUSTOMER: Customer = {
   created_at: new Date("2026-01-12T09:00:00Z"),
 };
 
-const ACCOUNT: Account = {
-  id: "5c1d2f7e-8b44-4f0a-b1f3-2a9e6c4d8e02",
-  account_kind: "customer",
-  customer_id: CUSTOMER.id,
-  balance_minor: naira(39_939.25),
-};
-
 type StubTransfer = Pick<
   Transfer,
   | "direction"
@@ -45,14 +38,6 @@ const BANKS: Bank[] = [
   { code: "000004", name: "Bank D" },
   { code: "000005", name: "Bank E" },
 ];
-
-const ACCOUNT_DIRECTORY: Record<string, Record<string, string>> = {
-  "Bank A": { "0000000003": "Chidi Okeke", "0000000052": "Femi Adeyemi" },
-  "Bank B": { "0000000011": "Tunde Bello", "0000000032": "Emeka Nwosu" },
-  "Bank C": { "0000000021": "Ngozi Eze", "0000000041": "Kunle Ade" },
-  "Bank D": { "0000000044": "Bola Ade" },
-  "Bank E": { "0000000061": "Zainab Musa" },
-};
 
 const TRANSFER_PIN = "1234";
 
@@ -163,15 +148,5 @@ const STUB_TRANSFERS: StubTransfer[] = [
 
 const TRANSFERS: Transfer[] = STUB_TRANSFERS.map(toTransfer);
 
-export {
-  ACCOUNT,
-  ACCOUNT_DIRECTORY,
-  BANK_NAME,
-  BANKS,
-  CUSTOMER,
-  TRANSFER_PIN,
-  TRANSFERS,
-  naira,
-  toTransfer,
-};
+export { CUSTOMER, TRANSFER_PIN, TRANSFERS, naira, toTransfer };
 export type { StubTransfer };

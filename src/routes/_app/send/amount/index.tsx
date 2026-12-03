@@ -5,7 +5,7 @@ import AsyncBoundary from "#/components/AsyncBoundary";
 import SendAmountFlow from "#/components/send/amount/SendAmountFlow";
 import SendAmountSkeleton from "#/components/send/amount/SendAmountSkeleton";
 import { accountLookupQueryOptions, accountOverviewQueryOptions } from "#/lib/queries";
-import { isAccountNumber } from "#/lib/send";
+import { isAccountNumber, isBankCode } from "#/lib/send";
 
 type SendAmountSearch = {
   account?: string;
@@ -22,7 +22,7 @@ const SendAmountPage = () => {
         errorTitle="Couldn't load this recipient"
         resetKeys={[bank, account]}
       >
-        <SendAmountFlow key={`${bank}:${account}`} accountNumber={account} bankName={bank} />
+        <SendAmountFlow key={`${bank}:${account}`} accountNumber={account} bankCode={bank} />
       </AsyncBoundary>
     </div>
   );
@@ -31,7 +31,7 @@ const SendAmountPage = () => {
 export const Route = createFileRoute("/_app/send/amount/")({
   validateSearch: (search: Record<string, unknown>): SendAmountSearch => ({
     account: isAccountNumber(search.account) ? search.account : undefined,
-    bank: typeof search.bank === "string" && search.bank ? search.bank : undefined,
+    bank: isBankCode(search.bank) ? search.bank : undefined,
   }),
   beforeLoad: ({ search }): void => {
     if (!search.account || !search.bank) throw redirect({ to: "/send", replace: true });

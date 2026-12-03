@@ -21,7 +21,10 @@ type TransferListItem = Pick<
 
 type Recipient = Pick<
   Transfer,
-  "counterparty_name" | "counterparty_account_number" | "counterparty_bank_name"
+  | "counterparty_name"
+  | "counterparty_account_number"
+  | "counterparty_bank_code"
+  | "counterparty_bank_name"
 >;
 
 type MonthSummary = {
@@ -38,19 +41,28 @@ type Bank = {
   name: Transfer["counterparty_bank_name"];
 };
 
-type NewTransfer = {
-  recipient: Recipient;
-  amount_minor: Transfer["amount_minor"];
+type RecipientInput = {
+  bankCode: Transfer["counterparty_bank_code"];
+  accountNumber: Transfer["counterparty_account_number"];
+};
+
+type ChargesInput = RecipientInput & {
+  amountMinor: Transfer["amount_minor"];
+};
+
+type SendMoneyInput = ChargesInput & {
   narration: Transfer["narration"];
 };
 
 export type {
   AccountOverview,
   Bank,
+  ChargesInput,
   CreatedAccount,
   MonthSummary,
-  NewTransfer,
   Recipient,
+  RecipientInput,
+  SendMoneyInput,
   TransferDetail,
   TransferListItem,
 };

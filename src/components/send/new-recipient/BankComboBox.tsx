@@ -6,7 +6,7 @@ import { getInitials } from "#/lib/user";
 
 type BankComboBoxProps = {
   value: string | null;
-  onChange: (bankName: string | null) => void;
+  onChange: (bankCode: string | null) => void;
 };
 
 const BankComboBox = ({ value, onChange }: BankComboBoxProps) => {
@@ -33,7 +33,7 @@ const BankComboBox = ({ value, onChange }: BankComboBoxProps) => {
           )}
         >
           {banks.map((bank) => (
-            <ListBox.Item key={bank.code} id={bank.name} textValue={bank.name} className="gap-3">
+            <ListBox.Item key={bank.code} id={bank.code} textValue={bank.name} className="gap-3">
               <span
                 aria-hidden
                 className="flex size-7 shrink-0 items-center justify-center rounded-bf-full bg-bf-brand-soft text-[11px] font-semibold text-bf-brand-text"

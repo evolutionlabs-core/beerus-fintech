@@ -1,6 +1,6 @@
 import { Input, Label, TextField } from "@heroui/react";
 
-const NARRATION_MAX_LENGTH = 40;
+import { NARRATION_MAX_LENGTH } from "#/lib/send";
 
 type NarrationFieldProps = {
   value: string;

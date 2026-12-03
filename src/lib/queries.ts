@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 
-import { fetchBanks, lookupAccount, fetchTransfer, fetchTransfersByMonth } from "./api";
+import { fetchTransfer, fetchTransfersByMonth } from "./api";
 import {
   getAccountOverview,
   getLatestMoneyIn,
@@ -8,6 +8,8 @@ import {
   getRecentRecipients,
   getRecentTransfers,
 } from "./home.functions";
+import { getBanks, getCharges, lookupRecipient } from "./send.functions";
+import type { ChargesInput } from "./types";
 
 const RECENT_TRANSFERS_LIMIT = 6;
 
@@ -55,21 +57,28 @@ const transferQueryOptions = (id: string) =>
 
 const banksQueryOptions = queryOptions({
   queryKey: ["banks"],
-  queryFn: fetchBanks,
+  queryFn: () => getBanks(),
   staleTime: Number.POSITIVE_INFINITY,
 });
 
-const accountLookupQueryOptions = (bankName: string, accountNumber: string) =>
+const accountLookupQueryOptions = (bankCode: string, accountNumber: string) =>
   queryOptions({
-    queryKey: ["account-lookup", bankName, accountNumber],
-    queryFn: () => lookupAccount(bankName, accountNumber),
+    queryKey: ["account-lookup", bankCode, accountNumber],
+    queryFn: () => lookupRecipient({ data: { bankCode, accountNumber } }),
     staleTime: 5 * 60 * 1000,
+  });
+
+const chargesQueryOptions = (input: ChargesInput) =>
+  queryOptions({
+    queryKey: ["charges", input.bankCode, input.accountNumber, input.amountMinor.toString()],
+    queryFn: () => getCharges({ data: input }),
   });
 
 export {
   accountLookupQueryOptions,
   accountOverviewQueryOptions,
   banksQueryOptions,
+  chargesQueryOptions,
   latestMoneyInQueryOptions,
   transferQueryOptions,
   transfersByMonthQueryOptions,

@@ -125,6 +125,7 @@ const getRecentRecipients = createServerFn({ method: "GET" })
       .selectDistinctOn([transfers.counterparty_account_number, transfers.counterparty_bank_code], {
         counterparty_name: transfers.counterparty_name,
         counterparty_account_number: transfers.counterparty_account_number,
+        counterparty_bank_code: transfers.counterparty_bank_code,
         counterparty_bank_name: transfers.counterparty_bank_name,
         created_at: transfers.created_at,
       })
@@ -141,6 +142,7 @@ const getRecentRecipients = createServerFn({ method: "GET" })
       .select({
         counterparty_name: latest.counterparty_name,
         counterparty_account_number: latest.counterparty_account_number,
+        counterparty_bank_code: latest.counterparty_bank_code,
         counterparty_bank_name: latest.counterparty_bank_name,
       })
       .from(latest)

@@ -3,8 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { BANK_NAME } from "#/lib/data";
-import { accountLookupQueryOptions } from "#/lib/queries";
+import { accountLookupQueryOptions, banksQueryOptions } from "#/lib/queries";
 import { ACCOUNT_NUMBER_LENGTH } from "#/lib/send";
 import type { SendNetwork } from "#/lib/send";
 import type { Recipient } from "#/lib/types";
@@ -18,7 +17,7 @@ type LookupInput = {
   isComplete: boolean;
   isFetching: boolean;
   recipient: Recipient | null | undefined;
-  bankName: string | null;
+  bankName: string | undefined;
 };
 
 const toAccountLookup = ({
@@ -40,13 +39,15 @@ type NewRecipientModalProps = {
 
 const NewRecipientModal = ({ network, onClose }: NewRecipientModalProps) => {
   const isBeerus = network === "beerus";
-  const [bankName, setBankName] = useState<string | null>(isBeerus ? BANK_NAME : null);
+  const [bankCode, setBankCode] = useState<string | null>(null);
   const [accountNumber, setAccountNumber] = useState("");
   const navigate = useNavigate();
+  const { data: banks = [] } = useQuery(banksQueryOptions);
+  const bankName = banks.find((bank) => bank.code === bankCode)?.name;
 
-  const isComplete = bankName !== null && accountNumber.length === ACCOUNT_NUMBER_LENGTH;
+  const isComplete = bankCode !== null && accountNumber.length === ACCOUNT_NUMBER_LENGTH;
   const { data: recipient, isFetching } = useQuery({
-    ...accountLookupQueryOptions(bankName ?? "", accountNumber),
+    ...accountLookupQueryOptions(bankCode ?? "", accountNumber),
     enabled: isComplete,
   });
 
@@ -58,7 +59,7 @@ const NewRecipientModal = ({ network, onClose }: NewRecipientModalProps) => {
       to: "/send/amount",
       search: {
         account: lookup.recipient.counterparty_account_number,
-        bank: lookup.recipient.counterparty_bank_name,
+        bank: lookup.recipient.counterparty_bank_code,
       },
     });
   };
@@ -74,7 +75,7 @@ const NewRecipientModal = ({ network, onClose }: NewRecipientModalProps) => {
           </Modal.Header>
           <Modal.CloseTrigger />
           <Modal.Body className="flex flex-col gap-5 p-6">
-            {!isBeerus && <BankComboBox value={bankName} onChange={setBankName} />}
+            {!isBeerus && <BankComboBox value={bankCode} onChange={setBankCode} />}
             <div className="flex flex-col gap-2">
               <AccountNumberField
                 value={accountNumber}

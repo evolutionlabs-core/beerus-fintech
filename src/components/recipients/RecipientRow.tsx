@@ -18,7 +18,7 @@ const RecipientRow = ({
     to="/send/amount"
     search={{
       account: recipient.counterparty_account_number,
-      bank: recipient.counterparty_bank_name,
+      bank: recipient.counterparty_bank_code,
     }}
     className={`flex cursor-pointer items-center gap-3 text-bf-ink transition-colors hover:bg-bf-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bf-brand-text ${className}`}
   >
