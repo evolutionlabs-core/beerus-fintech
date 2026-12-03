@@ -32,10 +32,7 @@ const HomePage = () => (
 
     <div className="flex flex-wrap items-start gap-6">
       <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-10">
-        <AsyncBoundary
-          fallback={<BalanceCardSkeleton />}
-          errorTitle="Couldn't load your balance"
-        >
+        <AsyncBoundary fallback={<BalanceCardSkeleton />} errorTitle="Couldn't load your balance">
           <BalanceCard />
         </AsyncBoundary>
         <RecentTransfers />
