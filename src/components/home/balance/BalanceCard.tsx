@@ -23,7 +23,7 @@ const BalanceCard = () => {
         <CopyAccountNumberButton accountNumber={account.account_number} />
       </div>
       <BalanceAmount balance={account.balance_minor} />
-      <BalanceCardActions />
+      <BalanceCardActions canSend={account.balance_minor > 0n} />
     </section>
   );
 };

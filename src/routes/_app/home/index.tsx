@@ -1,14 +1,14 @@
+import { noop } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
 import AsyncBoundary from "#/components/AsyncBoundary";
 import BalanceCard from "#/components/home/balance/BalanceCard";
 import BalanceCardSkeleton from "#/components/home/balance/BalanceCardSkeleton";
+import HomeAside from "#/components/home/HomeAside";
 import HomeGreeting from "#/components/home/HomeGreeting";
 import HomeGreetingSkeleton from "#/components/home/HomeGreetingSkeleton";
-import MonthSummary from "#/components/home/month-summary/MonthSummary";
 import MonthSummarySkeleton from "#/components/home/month-summary/MonthSummarySkeleton";
 import RecentTransfers from "#/components/home/recent-transfers/RecentTransfers";
-import SendAgain from "#/components/home/send-again/SendAgain";
 import MobileHeader from "#/components/navigation/MobileHeader";
 import {
   accountOverviewQueryOptions,
@@ -39,13 +39,9 @@ const HomePage = () => (
       </div>
 
       <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
-        <AsyncBoundary
-          fallback={<MonthSummarySkeleton />}
-          errorTitle="Couldn't load this month's summary"
-        >
-          <MonthSummary />
+        <AsyncBoundary fallback={<MonthSummarySkeleton />} errorTitle="Couldn't load your account">
+          <HomeAside />
         </AsyncBoundary>
-        <SendAgain />
       </aside>
     </div>
   </div>
@@ -54,10 +50,10 @@ const HomePage = () => (
 export const Route = createFileRoute("/_app/home/")({
   head: () => ({ meta: [{ title: "Home · Beerus" }] }),
   loader: ({ context: { queryClient } }): void => {
-    queryClient.prefetchQuery(accountOverviewQueryOptions);
-    queryClient.prefetchQuery(recentTransfersQueryOptions);
-    queryClient.prefetchQuery(monthSummaryQueryOptions);
-    queryClient.prefetchQuery(sendAgainRecipientsQueryOptions);
+    queryClient.query(accountOverviewQueryOptions).catch(noop);
+    queryClient.query(recentTransfersQueryOptions).catch(noop);
+    queryClient.query(monthSummaryQueryOptions).catch(noop);
+    queryClient.query(sendAgainRecipientsQueryOptions).catch(noop);
   },
   component: HomePage,
 });

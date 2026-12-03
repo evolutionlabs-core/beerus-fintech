@@ -3,77 +3,19 @@ import {
   ACCOUNT_DIRECTORY,
   BANK_NAME,
   BANKS,
-  CUSTOMER,
   TRANSFER_PIN,
   TRANSFERS,
   toTransfer,
 } from "./data";
 import { toMonthKey } from "./format";
 import { calculateCharges } from "./transfers";
-import type {
-  AccountOverview,
-  Bank,
-  MonthSummary,
-  NewTransfer,
-  Recipient,
-  TransferDetail,
-  TransferListItem,
-} from "./types";
+import type { Bank, NewTransfer, Recipient, TransferDetail, TransferListItem } from "./types";
 
 const simulateLatency = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
 const getTransfersByNewest = (): TransferDetail[] =>
   [...TRANSFERS].sort((a, b) => b.created_at.getTime() - a.created_at.getTime());
-
-const fetchAccountOverview = async (): Promise<AccountOverview> => {
-  await simulateLatency(800);
-  return {
-    name: CUSTOMER.name,
-    account_number: CUSTOMER.account_number,
-    balance_minor: ACCOUNT.balance_minor,
-    bank_name: BANK_NAME,
-  };
-};
-
-const fetchRecentTransfers = async (limit: number): Promise<TransferListItem[]> => {
-  await simulateLatency(1400);
-  return getTransfersByNewest().slice(0, limit);
-};
-
-const fetchMonthSummary = async (): Promise<MonthSummary> => {
-  await simulateLatency(1100);
-  const month = toMonthKey(new Date());
-  const settled = TRANSFERS.filter(
-    (transfer) => transfer.status === "succeeded" && toMonthKey(transfer.created_at) === month,
-  );
-  const sum = (values: bigint[]): bigint => values.reduce((total, value) => total + value, 0n);
-
-  return {
-    month,
-    money_in_minor: sum(settled.filter((t) => t.direction === "in").map((t) => t.amount_minor)),
-    money_out_minor: sum(settled.filter((t) => t.direction === "out").map((t) => t.amount_minor)),
-    charges_minor: sum(settled.map((t) => t.fee_minor + t.stamp_duty_minor)),
-  };
-};
-
-const fetchRecentRecipients = async (limit: number): Promise<Recipient[]> => {
-  await simulateLatency(1700);
-  const recipients = new Map<string, Recipient>();
-
-  for (const transfer of getTransfersByNewest()) {
-    if (transfer.direction !== "out" || recipients.has(transfer.counterparty_account_number)) {
-      continue;
-    }
-    recipients.set(transfer.counterparty_account_number, {
-      counterparty_name: transfer.counterparty_name,
-      counterparty_account_number: transfer.counterparty_account_number,
-      counterparty_bank_name: transfer.counterparty_bank_name,
-    });
-  }
-
-  return [...recipients.values()].slice(0, limit);
-};
 
 const fetchLatestMoneyIn = async (): Promise<TransferListItem | null> => {
   await simulateLatency(1200);
@@ -144,14 +86,10 @@ const createTransfer = async ({
 
 export {
   createTransfer,
-  fetchAccountOverview,
   fetchBanks,
   lookupAccount,
   verifyPin,
   fetchLatestMoneyIn,
   fetchTransfer,
   fetchTransfersByMonth,
-  fetchMonthSummary,
-  fetchRecentRecipients,
-  fetchRecentTransfers,
 };

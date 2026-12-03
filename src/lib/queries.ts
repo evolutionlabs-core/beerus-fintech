@@ -1,38 +1,40 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import {
-  fetchAccountOverview,
   fetchBanks,
   lookupAccount,
   fetchLatestMoneyIn,
-  fetchMonthSummary,
-  fetchRecentRecipients,
-  fetchRecentTransfers,
   fetchTransfer,
   fetchTransfersByMonth,
 } from "./api";
+import {
+  getAccountOverview,
+  getMonthSummary,
+  getRecentRecipients,
+  getRecentTransfers,
+} from "./home.functions";
 
 const RECENT_TRANSFERS_LIMIT = 6;
 
 const accountOverviewQueryOptions = queryOptions({
   queryKey: ["account", "overview"],
-  queryFn: fetchAccountOverview,
+  queryFn: () => getAccountOverview(),
 });
 
 const recentTransfersQueryOptions = queryOptions({
   queryKey: ["transfers", "recent", RECENT_TRANSFERS_LIMIT],
-  queryFn: () => fetchRecentTransfers(RECENT_TRANSFERS_LIMIT),
+  queryFn: () => getRecentTransfers({ data: RECENT_TRANSFERS_LIMIT }),
 });
 
 const monthSummaryQueryOptions = queryOptions({
   queryKey: ["transfers", "month-summary"],
-  queryFn: fetchMonthSummary,
+  queryFn: () => getMonthSummary(),
 });
 
 const recentRecipientsQueryOptions = (limit: number) =>
   queryOptions({
     queryKey: ["recipients", "recent", limit],
-    queryFn: () => fetchRecentRecipients(limit),
+    queryFn: () => getRecentRecipients({ data: limit }),
   });
 
 const sendAgainRecipientsQueryOptions = recentRecipientsQueryOptions(3);

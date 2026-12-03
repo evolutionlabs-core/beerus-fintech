@@ -28,4 +28,10 @@ const getCurrentCustomer = async (): Promise<Customer | null> => {
   return customer ?? null;
 };
 
-export { getCurrentCustomer, setCurrentCustomer };
+const requireCustomer = async (): Promise<Customer> => {
+  const customer = await getCurrentCustomer();
+  if (!customer) throw new Error("You're not signed in.");
+  return customer;
+};
+
+export { getCurrentCustomer, requireCustomer, setCurrentCustomer };

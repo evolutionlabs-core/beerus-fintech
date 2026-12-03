@@ -1,3 +1,4 @@
+import { noop } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
 import NewRecipientModal from "#/components/send/new-recipient/NewRecipientModal";
@@ -37,8 +38,8 @@ export const Route = createFileRoute("/_app/send/")({
     newRecipient: isSendNetwork(search.newRecipient) ? search.newRecipient : undefined,
   }),
   loader: ({ context: { queryClient } }): void => {
-    queryClient.prefetchQuery(accountOverviewQueryOptions);
-    queryClient.prefetchQuery(sendRecentRecipientsQueryOptions);
+    queryClient.query(accountOverviewQueryOptions).catch(noop);
+    queryClient.query(sendRecentRecipientsQueryOptions).catch(noop);
   },
   head: () => ({ meta: [{ title: "Send money · Beerus" }] }),
   component: SendPage,

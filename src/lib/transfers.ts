@@ -77,6 +77,16 @@ const getTransferMeta = (transfer: TransferListItem): string =>
     .filter(Boolean)
     .join(" · ");
 
+const getChargeLabel = (transfer: TransferListItem): string | null => {
+  if (transfer.direction !== "out" || transfer.status === "failed") return null;
+  const hasFee = transfer.fee_minor > 0n;
+  const hasStampDuty = transfer.stamp_duty_minor > 0n;
+  if (hasFee && hasStampDuty) return "Transfer fee and stamp duty";
+  if (hasFee) return "Transfer fee";
+  if (hasStampDuty) return "Stamp duty";
+  return null;
+};
+
 const matchesFilter = (transfer: TransferListItem, filter: TransferFilter): boolean => {
   if (filter === "all") return true;
   if (filter === "in" || filter === "out") return transfer.direction === filter;
@@ -185,6 +195,7 @@ export {
   TRANSFER_FILTERS,
   calculateCharges,
   filterTransfers,
+  getChargeLabel,
   getTotalDebited,
   getTransferHeadline,
   getTransferMeta,

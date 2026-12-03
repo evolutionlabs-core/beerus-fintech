@@ -1,3 +1,4 @@
+import { noop } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
 import AsyncBoundary from "#/components/AsyncBoundary";
@@ -35,8 +36,8 @@ const AddMoneyPage = () => (
 export const Route = createFileRoute("/_app/home/add-money/")({
   head: () => ({ meta: [{ title: "Add money · Beerus" }] }),
   loader: ({ context: { queryClient } }): void => {
-    queryClient.prefetchQuery(accountOverviewQueryOptions);
-    queryClient.prefetchQuery(latestMoneyInQueryOptions);
+    queryClient.query(accountOverviewQueryOptions).catch(noop);
+    queryClient.query(latestMoneyInQueryOptions).catch(noop);
   },
   component: AddMoneyPage,
 });

@@ -14,7 +14,12 @@ const RecentTransfersList = () => {
   return (
     <div className="flex flex-col gap-4">
       {groupTransfersByDay(transfers, new Date()).map((group) => (
-        <TransferGroup key={group.key} label={group.label} transfers={group.transfers} />
+        <TransferGroup
+          key={group.key}
+          label={group.label}
+          transfers={group.transfers}
+          showCharges
+        />
       ))}
     </div>
   );
