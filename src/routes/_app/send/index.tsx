@@ -5,7 +5,11 @@ import NewRecipientModal from "#/components/send/new-recipient/NewRecipientModal
 import SendHeader from "#/components/send/SendHeader";
 import SendOptions from "#/components/send/SendOptions";
 import SendRecents from "#/components/send/SendRecents";
-import { accountOverviewQueryOptions, sendRecentRecipientsQueryOptions } from "#/lib/queries";
+import {
+  accountOverviewQueryOptions,
+  banksQueryOptions,
+  sendRecentRecipientsQueryOptions,
+} from "#/lib/queries";
 import { isSendNetwork } from "#/lib/send";
 import type { SendNetwork } from "#/lib/send";
 
@@ -40,6 +44,7 @@ export const Route = createFileRoute("/_app/send/")({
   loader: ({ context: { queryClient } }): void => {
     queryClient.query(accountOverviewQueryOptions).catch(noop);
     queryClient.query(sendRecentRecipientsQueryOptions).catch(noop);
+    queryClient.query(banksQueryOptions).catch(noop);
   },
   head: () => ({ meta: [{ title: "Send money · Beerus" }] }),
   component: SendPage,

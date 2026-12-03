@@ -58,14 +58,13 @@ const transferQueryOptions = (id: string) =>
 const banksQueryOptions = queryOptions({
   queryKey: ["banks"],
   queryFn: () => getBanks(),
-  staleTime: Number.POSITIVE_INFINITY,
+  staleTime: 5 * 60 * 1000,
 });
 
 const accountLookupQueryOptions = (bankCode: string, accountNumber: string) =>
   queryOptions({
     queryKey: ["account-lookup", bankCode, accountNumber],
     queryFn: () => lookupRecipient({ data: { bankCode, accountNumber } }),
-    staleTime: 5 * 60 * 1000,
   });
 
 const chargesQueryOptions = (input: ChargesInput) =>
