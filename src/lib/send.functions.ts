@@ -188,7 +188,7 @@ const submitTransfer = async (transferId: string, request: TransferRequest): Pro
   try {
     const result = await sendTransfer(transferId, request);
     if (result.status === "failed" || result.status === "reversed") {
-      return refund(transferId, result.response_code);
+      return refund(transferId, result.response_code, result.session_id || undefined);
     }
     await db
       .update(transfers)
