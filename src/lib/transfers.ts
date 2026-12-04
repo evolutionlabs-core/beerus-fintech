@@ -107,6 +107,24 @@ const summarizeTransfers = (transfers: readonly TransferListItem[]): TransfersSu
   count: transfers.length,
 });
 
+const FAILURE_REASONS: Record<string, (bank: string) => string> = {
+  "07": () => "The account number isn't valid",
+  "25": (bank) => `${bank} couldn't find the account`,
+  "51": (bank) => `${bank} declined the transfer`,
+  "57": () => "The recipient's account can't receive transfers",
+  "61": () => "It's above the recipient's limit",
+  "91": (bank) => `${bank} didn't respond`,
+  "96": (bank) => `${bank} had a system error`,
+  not_received: (bank) => `${bank} never received the transfer`,
+};
+
+const getFailureReason = (transfer: TransferDetail): string => {
+  const reason = transfer.failure_reason ? FAILURE_REASONS[transfer.failure_reason] : undefined;
+  return reason
+    ? reason(transfer.counterparty_bank_name)
+    : "The transfer couldn't be completed";
+};
+
 const getTotalDebited = (transfer: TransferDetail): bigint =>
   transfer.amount_minor + transfer.fee_minor + transfer.stamp_duty_minor;
 
@@ -178,6 +196,7 @@ export {
   TRANSFER_FILTERS,
   filterTransfers,
   getChargeLabel,
+  getFailureReason,
   getTotalDebited,
   getTransferHeadline,
   getTransferMeta,

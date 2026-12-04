@@ -304,9 +304,6 @@ const sendMoney = createServerFn({ method: "POST" })
       .from(transfers)
       .where(eq(transfers.id, transferId));
     if (!transfer) throw new Error(`Transfer ${transferId} not found`);
-    if (transfer.status === "failed") {
-      throw new Error("The bank declined this transfer. Your money is back in your balance.");
-    }
     return transfer;
   });
 
