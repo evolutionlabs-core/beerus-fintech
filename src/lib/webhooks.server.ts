@@ -7,7 +7,7 @@ import { customers, transfers } from "#/db/schema";
 
 import { getBankName, getCredit } from "./beerus.server";
 import { getCustomerAccountId, getSystemAccountIds, post } from "./ledger.server";
-import { refundTransfer, settleTransfer } from "./settlement.server";
+import { laterFailureReason, refundTransfer, settleTransfer } from "./settlement.server";
 
 type CreditedEvent = {
   event: "transfer.credited";
@@ -128,7 +128,7 @@ const handleFinished = async (webhookId: string, event: FinishedEvent): Promise<
   const result =
     event.event === "transfer.succeeded"
       ? await settleTransfer(event.reference, outcome)
-      : await refundTransfer(event.reference, event.response_code, outcome);
+      : await refundTransfer(event.reference, laterFailureReason(event.response_code), outcome);
   if (result === "not-found") {
     throw new WebhookError(422, `No transfer has reference ${event.reference}`);
   }

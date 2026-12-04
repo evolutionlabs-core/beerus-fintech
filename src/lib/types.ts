@@ -58,6 +58,7 @@ type ChargesInput = RecipientInput & {
 };
 
 type SendMoneyInput = ChargesInput & {
+  transferId: Transfer["id"];
   narration: Transfer["narration"];
   pin: string;
 };

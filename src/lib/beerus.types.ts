@@ -44,7 +44,7 @@ type TransferRequest = {
   narration: string;
 };
 
-type TransferOutcome = "success" | "pending" | "failed";
+type TransferOutcome = "success" | "pending" | "failed" | "reversed";
 
 type TransferResult = {
   kind: "internal" | "nip";

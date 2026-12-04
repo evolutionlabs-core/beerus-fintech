@@ -22,6 +22,11 @@ type Outcome = {
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const NO_RECORD = "25";
+
+const laterFailureReason = (responseCode: string): string =>
+  responseCode === NO_RECORD ? "not_received" : responseCode;
+
 const getHeld = (transfer: Transfer): bigint =>
   transfer.amount_minor + transfer.fee_minor + transfer.stamp_duty_minor;
 
@@ -115,5 +120,5 @@ const refundTransfer = (
       .where(eq(transfers.id, transferId));
   });
 
-export { refundTransfer, settleTransfer };
+export { UUID_PATTERN, laterFailureReason, refundTransfer, settleTransfer };
 export type { FinishResult, Outcome };
