@@ -29,6 +29,7 @@ const formatCharge = (value: bigint | undefined): string =>
 
 const SendReview = ({ recipient, amount, balance, narration, onEdit, onSent }: SendReviewProps) => {
   const [isPinOpen, setIsPinOpen] = useState(false);
+  const [transferId] = useState(() => crypto.randomUUID());
   const [isSlow, setIsSlow] = useState(false);
   const queryClient = useQueryClient();
   const transfer = {
@@ -40,7 +41,7 @@ const SendReview = ({ recipient, amount, balance, narration, onEdit, onSent }: S
   const isOverBalance = charges !== undefined && charges.total > balance;
 
   const send = useMutation({
-    mutationFn: (pin: string) => sendMoney({ data: { ...transfer, narration, pin } }),
+    mutationFn: (pin: string) => sendMoney({ data: { ...transfer, transferId, narration, pin } }),
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ["transfers"] });
       void queryClient.invalidateQueries({ queryKey: ["account"] });
