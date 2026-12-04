@@ -36,7 +36,7 @@ const SendReview = ({ recipient, amount, balance, narration, onEdit, onSent }: S
   const isOverBalance = charges !== undefined && charges.total > balance;
 
   const send = useMutation({
-    mutationFn: () => sendMoney({ data: { ...transfer, narration } }),
+    mutationFn: (pin: string) => sendMoney({ data: { ...transfer, narration, pin } }),
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ["transfers"] });
       void queryClient.invalidateQueries({ queryKey: ["account"] });
@@ -48,9 +48,9 @@ const SendReview = ({ recipient, amount, balance, narration, onEdit, onSent }: S
     },
   });
 
-  const confirm = (): void => {
+  const confirm = (pin: string): void => {
     setIsPinOpen(false);
-    send.mutate();
+    send.mutate(pin);
   };
 
   return (

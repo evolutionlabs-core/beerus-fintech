@@ -4,6 +4,7 @@ import {
   check,
   date,
   index,
+  integer,
   jsonb,
   pgEnum,
   pgTable,
@@ -61,9 +62,15 @@ const customers = pgTable(
     id: uuid().primaryKey().defaultRandom(),
     name: text().notNull(),
     account_number: varchar({ length: 10 }).unique().notNull(),
+    pin_hash: text().notNull(),
+    pin_failures: integer().notNull().default(0),
+    pin_locked_until: timestamp({ withTimezone: true }),
     created_at: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [check("account_number_check", sql`${table.account_number} ~ '^[0-9]{10}$'`)],
+  (table) => [
+    check("account_number_check", sql`${table.account_number} ~ '^[0-9]{10}$'`),
+    check("pin_failures_check", sql`${table.pin_failures} >= 0`),
+  ],
 );
 
 const lines = pgTable(

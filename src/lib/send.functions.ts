@@ -21,6 +21,8 @@ import {
   post,
 } from "./ledger.server";
 import { NARRATION_MAX_LENGTH, isAccountNumber, isBankCode } from "./send";
+import { PIN_PATTERN } from "./pin";
+import { checkPin, pinErrorMessage } from "./pin.server";
 import { refundTransfer } from "./settlement.server";
 import { checkTransfer } from "./stuck-transfers.server";
 import { requireCustomer } from "./session.server";
@@ -54,7 +56,10 @@ const validateSendMoneyInput = (input: SendMoneyInput): SendMoneyInput => {
   if (typeof input.narration !== "string" || input.narration.length > NARRATION_MAX_LENGTH) {
     throw new Error("Invalid narration");
   }
-  return { ...validateChargesInput(input), narration: input.narration.trim() };
+  if (typeof input.pin !== "string" || !PIN_PATTERN.test(input.pin)) {
+    throw new Error("Enter your 4-digit PIN.");
+  }
+  return { ...validateChargesInput(input), narration: input.narration.trim(), pin: input.pin };
 };
 
 const toTransferRequest = (input: ChargesInput, narration = ""): TransferRequest => ({
@@ -292,6 +297,8 @@ const sendMoney = createServerFn({ method: "POST" })
   .validator(validateSendMoneyInput)
   .handler(async ({ data }): Promise<TransferDetail> => {
     const customer = await requireCustomer();
+    const pin = await checkPin(customer.id, data.pin);
+    if (!pin.ok) throw new Error(pinErrorMessage(pin));
     const recipient = await findRecipient(data);
     if (!recipient) throw new Error("This account doesn't exist anymore.");
 

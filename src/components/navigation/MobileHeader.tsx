@@ -5,6 +5,7 @@ import BeerusBrand from "#/components/brand/BeerusBrand";
 import { getInitials } from "#/lib/user";
 
 import DarkModeToggleButton from "./DarkModeToggleButton";
+import LogOutButton from "./LogOutButton";
 
 const MobileHeader = () => {
   const { customer } = useRouteContext({ from: "/_app" });
@@ -20,6 +21,7 @@ const MobileHeader = () => {
           {getInitials(customer.name)}
         </Avatar.Fallback>
       </Avatar>
+      <LogOutButton />
     </header>
   );
 };

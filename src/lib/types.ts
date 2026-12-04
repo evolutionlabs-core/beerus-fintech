@@ -59,6 +59,7 @@ type ChargesInput = RecipientInput & {
 
 type SendMoneyInput = ChargesInput & {
   narration: Transfer["narration"];
+  pin: string;
 };
 
 export type {

@@ -1,18 +1,16 @@
 import { Modal, Spinner } from "@heroui/react";
 import { useEffect, useState } from "react";
 
-import { verifyPin } from "#/lib/api";
+import { MAX_PIN_FAILURES, PIN_LENGTH } from "#/lib/pin";
+import { verifyPin } from "#/lib/pin.functions";
 
 import PinDots from "./PinDots";
 import PinKeypad from "./PinKeypad";
 import PinLocked from "./PinLocked";
 
-const PIN_LENGTH = 4;
-const MAX_ATTEMPTS = 3;
-
 type PinDialogProps = {
   onClose: () => void;
-  onVerified: () => void;
+  onVerified: (pin: string) => void;
 };
 
 const formatTriesLeft = (tries: number): string =>
@@ -20,23 +18,27 @@ const formatTriesLeft = (tries: number): string =>
 
 const PinDialog = ({ onClose, onVerified }: PinDialogProps) => {
   const [pin, setPin] = useState("");
-  const [attemptsLeft, setAttemptsLeft] = useState(MAX_ATTEMPTS);
+  const [attemptsLeft, setAttemptsLeft] = useState(MAX_PIN_FAILURES);
   const [hasError, setHasError] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
   const isLocked = attemptsLeft === 0;
 
   const submit = (fullPin: string): void => {
     setIsChecking(true);
-    void verifyPin(fullPin).then((isValid) => {
-      setIsChecking(false);
-      if (isValid) {
-        onVerified();
-        return;
-      }
-      setAttemptsLeft((left) => left - 1);
-      setHasError(true);
-      setPin("");
-    });
+    verifyPin({ data: { pin: fullPin } })
+      .then((check) => {
+        if (check.ok) {
+          onVerified(fullPin);
+          return;
+        }
+        setAttemptsLeft(check.attemptsLeft);
+        setHasError(true);
+      })
+      .catch(() => setHasError(true))
+      .finally(() => {
+        setIsChecking(false);
+        setPin("");
+      });
   };
 
   const addDigit = (digit: string): void => {

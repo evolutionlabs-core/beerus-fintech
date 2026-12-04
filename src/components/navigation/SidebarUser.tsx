@@ -1,7 +1,8 @@
-import { Avatar, Button } from "@heroui/react";
-import { SignOutIcon } from "@phosphor-icons/react";
+import { Avatar } from "@heroui/react";
 
 import { getInitials } from "#/lib/user";
+
+import LogOutButton from "./LogOutButton";
 
 type SidebarUserProps = {
   name: string;
@@ -13,9 +14,7 @@ const SidebarUser = ({ name }: SidebarUserProps) => (
       <Avatar.Fallback className="text-bf-meta font-semibold">{getInitials(name)}</Avatar.Fallback>
     </Avatar>
     <span className="min-w-0 flex-1 truncate text-bf-label text-bf-ink">{name}</span>
-    <Button isIconOnly variant="ghost" size="sm" aria-label="Log out" className="text-bf-ink-muted">
-      <SignOutIcon size={18} aria-hidden />
-    </Button>
+    <LogOutButton />
   </div>
 );
 
