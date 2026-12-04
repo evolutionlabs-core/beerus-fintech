@@ -8,7 +8,11 @@ import HowItWorks from "#/components/add-money/HowItWorks";
 import LatestMoneyIn from "#/components/add-money/LatestMoneyIn";
 import BackLink from "#/components/BackLink";
 import PageTitle from "#/components/PageTitle";
-import { accountOverviewQueryOptions, latestMoneyInQueryOptions } from "#/lib/queries";
+import {
+  accountOverviewQueryOptions,
+  latestMoneyInQueryOptions,
+  payerSeenNameQueryOptions,
+} from "#/lib/queries";
 
 const AddMoneyPage = () => (
   <div className="mx-auto flex w-full max-w-140 flex-col gap-8">
@@ -38,6 +42,7 @@ export const Route = createFileRoute("/_app/home/add-money/")({
   loader: ({ context: { queryClient } }): void => {
     queryClient.query(accountOverviewQueryOptions).catch(noop);
     queryClient.query(latestMoneyInQueryOptions).catch(noop);
+    queryClient.query(payerSeenNameQueryOptions).catch(noop);
   },
   component: AddMoneyPage,
 });
