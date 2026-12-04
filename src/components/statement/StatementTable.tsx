@@ -1,11 +1,12 @@
 import { formatDateTime, formatNaira } from "#/lib/format";
 import { countsTowardBalance } from "#/lib/statement";
+import { getTotalDebited } from "#/lib/transfers";
 import type { TransferDetail } from "#/lib/types";
 
 const STATUS_LABELS = {
   succeeded: "Successful",
   pending: "Pending",
-  failed: "Failed, refunded",
+  failed: "Failed",
 } as const satisfies Record<TransferDetail["status"], string>;
 
 const CELL = "border-b border-bf-line px-2 py-2.5 align-top";
@@ -17,7 +18,7 @@ type StatementRowProps = {
 const StatementRow = ({ transfer }: StatementRowProps) => {
   const isIn = transfer.direction === "in";
   const charges = transfer.fee_minor + transfer.stamp_duty_minor;
-  const muted = countsTowardBalance(transfer) ? "" : "text-bf-ink-muted line-through";
+  const counts = countsTowardBalance(transfer);
 
   return (
     <tr>
@@ -31,15 +32,22 @@ const StatementRow = ({ transfer }: StatementRowProps) => {
       <td className={`${CELL} [overflow-wrap:anywhere] text-bf-ink-muted`}>
         {transfer.session_id ?? "In-app"}
       </td>
-      <td className={CELL}>{STATUS_LABELS[transfer.status]}</td>
-      <td className={`${CELL} text-right tabular-nums ${muted}`}>
-        {isIn ? formatNaira(transfer.amount_minor) : ""}
+      <td className={CELL}>
+        {STATUS_LABELS[transfer.status]}
+        {!counts && (
+          <span className="block text-bf-ink-muted">
+            Refunded {formatNaira(getTotalDebited(transfer))}
+          </span>
+        )}
       </td>
-      <td className={`${CELL} text-right tabular-nums ${muted}`}>
-        {isIn ? "" : formatNaira(transfer.amount_minor)}
+      <td className={`${CELL} text-right tabular-nums`}>
+        {counts && isIn ? formatNaira(transfer.amount_minor) : ""}
       </td>
-      <td className={`${CELL} text-right tabular-nums ${muted}`}>
-        {charges > 0n ? formatNaira(charges) : ""}
+      <td className={`${CELL} text-right tabular-nums`}>
+        {counts && !isIn ? formatNaira(transfer.amount_minor) : ""}
+      </td>
+      <td className={`${CELL} text-right tabular-nums`}>
+        {counts && charges > 0n ? formatNaira(charges) : ""}
       </td>
     </tr>
   );
