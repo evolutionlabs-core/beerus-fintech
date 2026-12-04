@@ -33,7 +33,9 @@ const TransactionsResults = ({ month, query, filter }: TransactionsResultsProps)
               key={group.key}
               label={group.label}
               transfers={group.transfers}
-              showCount
+              showCount={filter !== "charges"}
+              showCharges
+              onlyCharges={filter === "charges"}
             />
           ))
         )}

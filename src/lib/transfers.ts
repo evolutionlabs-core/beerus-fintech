@@ -7,7 +7,7 @@ type TransferDayGroup = {
   transfers: TransferListItem[];
 };
 
-const TRANSFER_FILTERS = ["all", "in", "out", "pending", "failed"] as const;
+const TRANSFER_FILTERS = ["all", "in", "out", "charges", "pending", "failed"] as const;
 
 type TransferFilter = (typeof TRANSFER_FILTERS)[number];
 
@@ -29,24 +29,6 @@ type ProgressStep = {
   title: string;
   detail?: string;
   state: ProgressStepState;
-};
-
-const FREE_TRANSFER_LIMIT_MINOR = 500_000n;
-const LOW_FEE_LIMIT_MINOR = 5_000_000n;
-const LOW_FEE_MINOR = 1_000n;
-const HIGH_FEE_MINOR = 5_000n;
-const STAMP_DUTY_THRESHOLD_MINOR = 1_000_000n;
-const STAMP_DUTY_MINOR = 5_000n;
-
-const getTransferFee = (amount: bigint, isInternal: boolean): bigint => {
-  if (isInternal || amount <= FREE_TRANSFER_LIMIT_MINOR) return 0n;
-  return amount <= LOW_FEE_LIMIT_MINOR ? LOW_FEE_MINOR : HIGH_FEE_MINOR;
-};
-
-const calculateCharges = (amount: bigint, isInternal: boolean): TransferCharges => {
-  const fee = getTransferFee(amount, isInternal);
-  const stampDuty = amount >= STAMP_DUTY_THRESHOLD_MINOR ? STAMP_DUTY_MINOR : 0n;
-  return { fee, stampDuty, total: amount + fee + stampDuty };
 };
 
 const isTransferFilter = (value: unknown): value is TransferFilter =>
@@ -90,6 +72,7 @@ const getChargeLabel = (transfer: TransferListItem): string | null => {
 const matchesFilter = (transfer: TransferListItem, filter: TransferFilter): boolean => {
   if (filter === "all") return true;
   if (filter === "in" || filter === "out") return transfer.direction === filter;
+  if (filter === "charges") return getChargeLabel(transfer) !== null;
   return transfer.status === filter;
 };
 
@@ -193,7 +176,6 @@ const getTransferProgress = (transfer: TransferDetail): ProgressStep[] => {
 
 export {
   TRANSFER_FILTERS,
-  calculateCharges,
   filterTransfers,
   getChargeLabel,
   getTotalDebited,

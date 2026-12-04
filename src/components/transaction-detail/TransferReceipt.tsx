@@ -40,11 +40,13 @@ const TransferReceipt = ({ transfer, account }: TransferReceiptProps) => {
         <DetailRow label="To">{isIncoming ? you : counterparty}</DetailRow>
         <DetailRow label="Account number">{transfer.counterparty_account_number}</DetailRow>
         <DetailRow label="Narration">{transfer.narration}</DetailRow>
-        <DetailRow label="Session ID">
-          <span className="text-bf-label font-normal [overflow-wrap:anywhere]">
-            {transfer.session_id}
-          </span>
-        </DetailRow>
+        {transfer.session_id && (
+          <DetailRow label="Session ID">
+            <span className="text-bf-label font-normal [overflow-wrap:anywhere]">
+              {transfer.session_id}
+            </span>
+          </DetailRow>
+        )}
       </dl>
     </article>
   );
