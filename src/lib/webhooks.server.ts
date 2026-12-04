@@ -1,19 +1,13 @@
 import { createPublicKey, verify, type KeyObject } from "node:crypto";
 
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { db } from "#/db/index.server";
-import { customers, transfers, type Transfer } from "#/db/schema";
+import { customers, transfers } from "#/db/schema";
 
 import { getBankName, getCredit } from "./beerus.server";
-import {
-  getCustomerAccountId,
-  getSystemAccountIds,
-  post,
-  type LineInput,
-  type SystemAccountKind,
-  type Transaction,
-} from "./ledger.server";
+import { getCustomerAccountId, getSystemAccountIds, post } from "./ledger.server";
+import { refundTransfer, settleTransfer } from "./settlement.server";
 
 type CreditedEvent = {
   event: "transfer.credited";
@@ -33,8 +27,6 @@ type FinishedEvent = {
 type WebhookEvent = CreditedEvent | FinishedEvent;
 
 const ED25519_SPKI_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
-
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 class WebhookError extends Error {
   status: number;
@@ -71,9 +63,6 @@ const signedByBeerus = (
     return false;
   }
 };
-
-const nonZeroLines = (lines: LineInput[]): LineInput[] =>
-  lines.filter((line) => line.amountMinor !== 0n);
 
 const handleCredited = async (webhookId: string, event: CreditedEvent): Promise<void> => {
   const credit = await getCredit(event.session_id);
@@ -130,66 +119,19 @@ const handleCredited = async (webhookId: string, event: CreditedEvent): Promise<
   });
 };
 
-const findPendingSend = async (tx: Transaction, reference: string): Promise<Transfer | null> => {
-  if (!UUID_PATTERN.test(reference)) {
-    throw new WebhookError(422, `No transfer has reference ${reference}`);
-  }
-  const [transfer] = await tx
-    .select()
-    .from(transfers)
-    .where(and(eq(transfers.id, reference), eq(transfers.direction, "out")))
-    .for("update");
-  if (!transfer) throw new WebhookError(422, `No transfer has reference ${reference}`);
-  return transfer.status === "pending" ? transfer : null;
-};
-
-const getSettleLines = (
-  transfer: Transfer,
-  system: Record<SystemAccountKind, string>,
-): LineInput[] => {
-  if (transfer.bank_debit_minor === null) {
-    throw new Error(`Transfer ${transfer.id} has no bank_debit_minor to settle with`);
-  }
-  const held = transfer.amount_minor + transfer.fee_minor + transfer.stamp_duty_minor;
-  const bankCharges = transfer.bank_debit_minor - transfer.amount_minor;
-  return nonZeroLines([
-    { accountId: system.in_flight, amountMinor: -held },
-    { accountId: system.pool, amountMinor: transfer.bank_debit_minor },
-    { accountId: system.fees, amountMinor: transfer.fee_minor },
-    { accountId: system.stamp_duty, amountMinor: transfer.stamp_duty_minor },
-    { accountId: system.bank_charges, amountMinor: -bankCharges },
-  ]);
-};
-
 const handleFinished = async (webhookId: string, event: FinishedEvent): Promise<void> => {
-  await db.transaction(async (tx) => {
-    const transfer = await findPendingSend(tx, event.reference);
-    if (!transfer) return;
-
-    const system = await getSystemAccountIds(tx);
-    const isSuccess = event.event === "transfer.succeeded";
-    const held = transfer.amount_minor + transfer.fee_minor + transfer.stamp_duty_minor;
-    const lines = isSuccess
-      ? getSettleLines(transfer, system)
-      : [
-          { accountId: system.in_flight, amountMinor: -held },
-          {
-            accountId: await getCustomerAccountId(transfer.customer_id, tx),
-            amountMinor: held,
-          },
-        ];
-
-    await post({ idempotencyKey: webhookId, transferId: transfer.id, lines }, tx);
-    await tx
-      .update(transfers)
-      .set({
-        status: isSuccess ? "succeeded" : "failed",
-        session_id: event.session_id || transfer.session_id,
-        failure_reason: isSuccess ? null : event.response_code,
-        completed_at: new Date(event.finished_at),
-      })
-      .where(eq(transfers.id, transfer.id));
-  });
+  const outcome = {
+    idempotencyKey: webhookId,
+    finishedAt: new Date(event.finished_at),
+    sessionId: event.session_id,
+  };
+  const result =
+    event.event === "transfer.succeeded"
+      ? await settleTransfer(event.reference, outcome)
+      : await refundTransfer(event.reference, event.response_code, outcome);
+  if (result === "not-found") {
+    throw new WebhookError(422, `No transfer has reference ${event.reference}`);
+  }
 };
 
 const handleWebhook = async (webhookId: string, event: WebhookEvent): Promise<void> => {

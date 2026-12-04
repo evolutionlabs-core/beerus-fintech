@@ -44,6 +44,8 @@ const getConfig = createServerOnlyFn((): BeerusConfig => {
   return { url: BEERUS_URL, key: BUSINESS_KEY, bankName: BANK_NAME, bankCode: BANK_CODE };
 });
 
+const REQUEST_TIMEOUT_MS = 30_000;
+
 const parseMinor = (key: string, value: unknown): unknown =>
   key.endsWith("_minor") && typeof value === "number" ? BigInt(value) : value;
 
@@ -60,6 +62,7 @@ const request = async <T>(path: string, options: RequestOptions = {}): Promise<T
       ...options.headers,
     },
     body: options.body === undefined ? undefined : JSON.stringify(options.body, serializeMinor),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   const text = await response.text();
   const body: unknown = text ? JSON.parse(text, parseMinor) : undefined;

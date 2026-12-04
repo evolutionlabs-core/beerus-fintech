@@ -21,6 +21,8 @@ import {
   post,
 } from "./ledger.server";
 import { NARRATION_MAX_LENGTH, isAccountNumber, isBankCode } from "./send";
+import { refundTransfer } from "./settlement.server";
+import { checkTransfer } from "./stuck-transfers.server";
 import { requireCustomer } from "./session.server";
 import type { TransferCharges } from "./transfers";
 import { TRANSFER_DETAIL_FIELDS } from "./transfers.server";
@@ -153,32 +155,11 @@ const holdFunds = async (
   }
 };
 
-const refund = async (transferId: string, reason: string): Promise<void> => {
-  await db.transaction(async (tx) => {
-    const [transfer] = await tx
-      .select()
-      .from(transfers)
-      .where(and(eq(transfers.id, transferId), eq(transfers.status, "pending")))
-      .for("update");
-    if (!transfer) return;
-
-    const held = transfer.amount_minor + transfer.fee_minor + transfer.stamp_duty_minor;
-    const system = await getSystemAccountIds(tx);
-    await post(
-      {
-        idempotencyKey: `refund:${transferId}`,
-        transferId,
-        lines: [
-          { accountId: system.in_flight, amountMinor: -held },
-          { accountId: await getCustomerAccountId(transfer.customer_id, tx), amountMinor: held },
-        ],
-      },
-      tx,
-    );
-    await tx
-      .update(transfers)
-      .set({ status: "failed", failure_reason: reason, completed_at: new Date() })
-      .where(eq(transfers.id, transferId));
+const refund = async (transferId: string, reason: string, sessionId?: string): Promise<void> => {
+  await refundTransfer(transferId, reason, {
+    idempotencyKey: `refund:${transferId}`,
+    finishedAt: new Date(),
+    sessionId,
   });
 };
 
@@ -192,9 +173,15 @@ const submitTransfer = async (transferId: string, request: TransferRequest): Pro
       .where(and(eq(transfers.id, transferId), eq(transfers.status, "pending")));
   } catch (error) {
     if (error instanceof BeerusError && error.status < 500) {
-      return refund(transferId, error.responseCode ?? error.code);
+      return refund(transferId, error.responseCode ?? error.code, error.sessionId);
     }
-    console.error(`Transfer ${transferId} stays pending until the bank's webhook`, error);
+    console.error(`Transfer ${transferId} got no answer from the bank, checking its status`, error);
+    await checkTransfer({ id: transferId, created_at: new Date() }).catch((checkError: unknown) =>
+      console.error(
+        `Transfer ${transferId} stays pending for the stuck-transfer check`,
+        checkError,
+      ),
+    );
   }
 };
 
