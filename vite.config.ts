@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+
 import { defineConfig, lazyPlugins } from "vite-plus";
 import { devtools } from "@tanstack/devtools-vite";
 
@@ -17,7 +19,16 @@ const config = defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: lazyPlugins(() => [
     devtools(),
-    nitro({ rollupConfig: { external: [/^@sentry\//] } }),
+    nitro({
+      rollupConfig: { external: [/^@sentry\//] },
+      experimental: { tasks: true },
+      tasks: {
+        "transfers:check": {
+          handler: fileURLToPath(new URL("./src/tasks/check-transfers.ts", import.meta.url)),
+        },
+      },
+      scheduledTasks: { "*/30 * * * * *": "transfers:check" },
+    }),
     tailwindcss(),
     tanstackStart(),
     viteReact(),
