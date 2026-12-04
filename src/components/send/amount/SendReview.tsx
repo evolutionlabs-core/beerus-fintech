@@ -6,7 +6,7 @@ import { useState } from "react";
 import DetailList from "#/components/DetailList";
 import DetailRow from "#/components/DetailRow";
 import { formatNaira } from "#/lib/format";
-import { chargesQueryOptions } from "#/lib/queries";
+import { chargesQueryOptions, transferQueryOptions } from "#/lib/queries";
 import { sendMoney } from "#/lib/send.functions";
 import type { Recipient, TransferDetail } from "#/lib/types";
 
@@ -42,7 +42,10 @@ const SendReview = ({ recipient, amount, balance, narration, onEdit, onSent }: S
       queryClient.invalidateQueries({ queryKey: ["account"] });
       queryClient.invalidateQueries({ queryKey: ["recipients"] });
     },
-    onSuccess: onSent,
+    onSuccess: (transfer) => {
+      queryClient.setQueryData(transferQueryOptions(transfer.id).queryKey, transfer);
+      onSent(transfer);
+    },
   });
 
   const confirm = (): void => {
