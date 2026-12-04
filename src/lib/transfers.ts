@@ -123,6 +123,14 @@ const getFailureReason = (transfer: TransferDetail): string => {
   return reason ? reason(transfer.counterparty_bank_name) : "The transfer couldn't be completed";
 };
 
+const NO_ANSWER_REASONS = new Set(["91", "failed", "not_received"]);
+
+const getFailedStepTitle = (transfer: TransferDetail): string => {
+  const bank = transfer.counterparty_bank_name;
+  const answered = transfer.failure_reason && !NO_ANSWER_REASONS.has(transfer.failure_reason);
+  return answered ? `${bank} declined` : `${bank} didn't confirm`;
+};
+
 const getTotalDebited = (transfer: TransferDetail): bigint =>
   transfer.amount_minor + transfer.fee_minor + transfer.stamp_duty_minor;
 
@@ -171,7 +179,7 @@ const getTransferProgress = (transfer: TransferDetail): ProgressStep[] => {
   if (transfer.status === "failed") {
     return [
       debited,
-      { title: `${bank} didn't confirm`, detail: completedAt, state: "failed" },
+      { title: getFailedStepTitle(transfer), detail: completedAt, state: "failed" },
       {
         title: "Refunded",
         detail: `+${formatNaira(getTotalDebited(transfer))} · ${completedAt}`,
