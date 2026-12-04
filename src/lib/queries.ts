@@ -49,10 +49,16 @@ const transfersByMonthQueryOptions = (month: string) =>
     queryFn: () => getTransfersByMonth({ data: month }),
   });
 
+const PENDING_TRANSFER_POLL_MS = 2000;
+
 const transferQueryOptions = (id: string) =>
   queryOptions({
     queryKey: ["transfers", "detail", id],
     queryFn: () => getTransferById({ data: id }),
+    refetchInterval: (query) =>
+      query.state.data?.direction === "out" && query.state.data.status === "pending"
+        ? PENDING_TRANSFER_POLL_MS
+        : false,
   });
 
 const statementQueryOptions = (month: string) =>
