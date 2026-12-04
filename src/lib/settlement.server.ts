@@ -115,5 +115,5 @@ const refundTransfer = (
       .where(eq(transfers.id, transferId));
   });
 
-export { refundTransfer, settleTransfer };
+export { UUID_PATTERN, refundTransfer, settleTransfer };
 export type { FinishResult, Outcome };

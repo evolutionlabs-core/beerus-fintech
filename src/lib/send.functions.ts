@@ -23,7 +23,7 @@ import {
 import { NARRATION_MAX_LENGTH, isAccountNumber, isBankCode } from "./send";
 import { PIN_PATTERN } from "./pin";
 import { checkPin, pinErrorMessage } from "./pin.server";
-import { refundTransfer } from "./settlement.server";
+import { UUID_PATTERN, refundTransfer } from "./settlement.server";
 import { checkTransfer } from "./stuck-transfers.server";
 import { requireCustomer } from "./session.server";
 import type { TransferCharges } from "./transfers";
@@ -59,7 +59,15 @@ const validateSendMoneyInput = (input: SendMoneyInput): SendMoneyInput => {
   if (typeof input.pin !== "string" || !PIN_PATTERN.test(input.pin)) {
     throw new Error("Enter your 4-digit PIN.");
   }
-  return { ...validateChargesInput(input), narration: input.narration.trim(), pin: input.pin };
+  if (typeof input.transferId !== "string" || !UUID_PATTERN.test(input.transferId)) {
+    throw new Error("Invalid transfer ID");
+  }
+  return {
+    ...validateChargesInput(input),
+    transferId: input.transferId,
+    narration: input.narration.trim(),
+    pin: input.pin,
+  };
 };
 
 const toTransferRequest = (input: ChargesInput, narration = ""): TransferRequest => ({
@@ -118,6 +126,7 @@ const rethrowFriendly = (error: unknown): never => {
 };
 
 const holdFunds = async (
+  id: string,
   customerId: string,
   recipient: Recipient,
   request: TransferRequest,
@@ -126,7 +135,6 @@ const holdFunds = async (
   const charges = toCharges(quote);
   try {
     return await db.transaction(async (tx) => {
-      const id = crypto.randomUUID();
       await tx.insert(transfers).values({
         ...recipient,
         id,
@@ -197,7 +205,7 @@ const sendToBank = async (
 ): Promise<string> => {
   const request = toTransferRequest(input, input.narration);
   const quote = await quoteTransfer(request);
-  const transferId = await holdFunds(customerId, recipient, request, quote);
+  const transferId = await holdFunds(input.transferId, customerId, recipient, request, quote);
   await submitTransfer(transferId, request);
   return transferId;
 };
@@ -218,7 +226,7 @@ const sendInApp = async (
         .where(eq(customers.account_number, recipient.counterparty_account_number));
       if (!receiver) throw new Error("This account doesn't exist anymore.");
 
-      const outId = crypto.randomUUID();
+      const outId = input.transferId;
       const inId = crypto.randomUUID();
       const shared = {
         channel: "internal",
@@ -272,6 +280,51 @@ const sendInApp = async (
   }
 };
 
+const UNIQUE_VIOLATION = "23505";
+
+const isDuplicate = (error: unknown): boolean => {
+  const cause = error instanceof Error && error.cause ? error.cause : error;
+  return (cause as { code?: unknown } | null)?.code === UNIQUE_VIOLATION;
+};
+
+const findSend = async (
+  customerId: string,
+  input: SendMoneyInput,
+): Promise<TransferDetail | null> => {
+  const [sent] = await db
+    .select({ ...TRANSFER_DETAIL_FIELDS, customer_id: transfers.customer_id })
+    .from(transfers)
+    .where(eq(transfers.id, input.transferId));
+  if (!sent) return null;
+  const { customer_id: owner, ...transfer } = sent;
+  if (
+    owner !== customerId ||
+    transfer.amount_minor !== input.amountMinor ||
+    transfer.counterparty_account_number !== input.accountNumber
+  ) {
+    throw new Error("This transfer was already sent with other details.");
+  }
+  return transfer;
+};
+
+const send = async (customer: Customer, input: SendMoneyInput): Promise<TransferDetail> => {
+  const sent = await findSend(customer.id, input);
+  if (sent) return sent;
+  const recipient = await findRecipient(input);
+  if (!recipient) throw new Error("This account doesn't exist anymore.");
+  try {
+    if (isInApp(input.bankCode)) await sendInApp(customer, recipient, input);
+    else await sendToBank(customer.id, recipient, input);
+  } catch (error) {
+    const raced = isDuplicate(error) ? await findSend(customer.id, input) : null;
+    if (raced) return raced;
+    throw error;
+  }
+  const transfer = await findSend(customer.id, input);
+  if (!transfer) throw new Error(`Transfer ${input.transferId} not found`);
+  return transfer;
+};
+
 const getBanks = createServerFn({ method: "GET" }).handler(async (): Promise<Bank[]> => {
   await requireCustomer();
   const ownBankCode = getBankCode();
@@ -299,19 +352,7 @@ const sendMoney = createServerFn({ method: "POST" })
     const customer = await requireCustomer();
     const pin = await checkPin(customer.id, data.pin);
     if (!pin.ok) throw new Error(pinErrorMessage(pin));
-    const recipient = await findRecipient(data);
-    if (!recipient) throw new Error("This account doesn't exist anymore.");
-
-    const transferId = isInApp(data.bankCode)
-      ? await sendInApp(customer, recipient, data)
-      : await sendToBank(customer.id, recipient, data);
-
-    const [transfer] = await db
-      .select(TRANSFER_DETAIL_FIELDS)
-      .from(transfers)
-      .where(eq(transfers.id, transferId));
-    if (!transfer) throw new Error(`Transfer ${transferId} not found`);
-    return transfer;
+    return send(customer, data);
   });
 
 export { getBanks, getCharges, lookupRecipient, sendMoney };
