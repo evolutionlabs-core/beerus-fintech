@@ -7,6 +7,7 @@ const FILTER_LABELS = {
   all: "All",
   in: "Money in",
   out: "Money out",
+  charges: "Charges",
   pending: "Pending",
   failed: "Failed",
 } as const satisfies Record<TransferFilter, string>;

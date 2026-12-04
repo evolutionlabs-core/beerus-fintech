@@ -1,5 +1,6 @@
 import { Button, Modal } from "@heroui/react";
 import { ShareNetworkIcon } from "@phosphor-icons/react";
+import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { useCopyToClipboard } from "#/hooks/useCopyToClipboard";
@@ -11,7 +12,6 @@ import TransferReceipt from "./TransferReceipt";
 
 const ACTION_LABELS = {
   pdf: "Download PDF",
-  image: "Download image",
   link: "Copy link",
 } as const satisfies Record<ReceiptFormat, string>;
 
@@ -23,9 +23,18 @@ type ShareReceiptModalProps = {
 const ShareReceiptModal = ({ transfer, account }: ShareReceiptModalProps) => {
   const [format, setFormat] = useState<ReceiptFormat>("pdf");
   const { isCopied, copy } = useCopyToClipboard();
+  const router = useRouter();
 
   const runAction = (): void => {
-    if (format === "link") copy(window.location.href);
+    if (format === "link") {
+      copy(window.location.href);
+      return;
+    }
+    const { href } = router.buildLocation({
+      to: "/receipt/$transaction_id",
+      params: { transaction_id: transfer.id },
+    });
+    window.open(href, "_blank", "noopener");
   };
 
   return (

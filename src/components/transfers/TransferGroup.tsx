@@ -9,6 +9,7 @@ type TransferGroupProps = {
   transfers: TransferListItem[];
   showCount?: boolean;
   showCharges?: boolean;
+  onlyCharges?: boolean;
 };
 
 const formatCount = (count: number): string =>
@@ -19,6 +20,7 @@ const TransferGroup = ({
   transfers,
   showCount = false,
   showCharges = false,
+  onlyCharges = false,
 }: TransferGroupProps) => (
   <div className="flex flex-col gap-2">
     <h3 className="flex items-center gap-3 pt-1 text-bf-label text-bf-ink-muted">
@@ -30,11 +32,13 @@ const TransferGroup = ({
     </h3>
     <ul className="flex flex-col gap-2">
       {transfers.map((transfer) => {
-        const chargeLabel = showCharges ? getChargeLabel(transfer) : null;
+        const chargeLabel = showCharges || onlyCharges ? getChargeLabel(transfer) : null;
         return [
-          <li key={transfer.id}>
-            <TransferRow transfer={transfer} />
-          </li>,
+          !onlyCharges && (
+            <li key={transfer.id}>
+              <TransferRow transfer={transfer} />
+            </li>
+          ),
           chargeLabel && (
             <li key={`${transfer.id}-charges`}>
               <ChargeRow transfer={transfer} label={chargeLabel} />

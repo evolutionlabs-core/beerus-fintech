@@ -1,6 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
 
-import { fetchTransfer, fetchTransfersByMonth } from "./api";
 import {
   getAccountOverview,
   getLatestMoneyIn,
@@ -9,6 +8,7 @@ import {
   getRecentTransfers,
 } from "./home.functions";
 import { getBanks, getCharges, lookupRecipient } from "./send.functions";
+import { getStatement, getTransferById, getTransfersByMonth } from "./transactions.functions";
 import type { ChargesInput } from "./types";
 
 const RECENT_TRANSFERS_LIMIT = 6;
@@ -46,13 +46,19 @@ const latestMoneyInQueryOptions = queryOptions({
 const transfersByMonthQueryOptions = (month: string) =>
   queryOptions({
     queryKey: ["transfers", "month", month],
-    queryFn: () => fetchTransfersByMonth(month),
+    queryFn: () => getTransfersByMonth({ data: month }),
   });
 
 const transferQueryOptions = (id: string) =>
   queryOptions({
     queryKey: ["transfers", "detail", id],
-    queryFn: () => fetchTransfer(id),
+    queryFn: () => getTransferById({ data: id }),
+  });
+
+const statementQueryOptions = (month: string) =>
+  queryOptions({
+    queryKey: ["transfers", "statement", month],
+    queryFn: () => getStatement({ data: month }),
   });
 
 const banksQueryOptions = queryOptions({
@@ -85,4 +91,5 @@ export {
   sendAgainRecipientsQueryOptions,
   sendRecentRecipientsQueryOptions,
   recentTransfersQueryOptions,
+  statementQueryOptions,
 };

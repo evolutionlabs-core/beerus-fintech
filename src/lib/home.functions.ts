@@ -5,11 +5,10 @@ import { db } from "#/db/index.server";
 import { accounts, transfers } from "#/db/schema";
 
 import { getBankCode, getBankName } from "./beerus.server";
-import { toMonthKey } from "./format";
+import { getMonthRange, toMonthKey } from "./format";
 import { requireCustomer } from "./session.server";
+import { TRANSFER_LIST_FIELDS } from "./transfers.server";
 import type { AccountOverview, MonthSummary, Recipient, TransferListItem } from "./types";
-
-const LAGOS_UTC_OFFSET = "+01:00";
 
 const validateLimit = (limit: number): number => {
   if (!Number.isInteger(limit) || limit < 1 || limit > 50) throw new Error("Invalid limit");
@@ -34,19 +33,6 @@ const getAccountOverview = createServerFn({ method: "GET" }).handler(
     };
   },
 );
-
-const TRANSFER_LIST_FIELDS = {
-  id: transfers.id,
-  direction: transfers.direction,
-  status: transfers.status,
-  amount_minor: transfers.amount_minor,
-  fee_minor: transfers.fee_minor,
-  stamp_duty_minor: transfers.stamp_duty_minor,
-  counterparty_name: transfers.counterparty_name,
-  counterparty_bank_name: transfers.counterparty_bank_name,
-  narration: transfers.narration,
-  created_at: transfers.created_at,
-};
 
 const getRecentTransfers = createServerFn({ method: "GET" })
   .validator(validateLimit)
@@ -83,7 +69,7 @@ const getMonthSummary = createServerFn({ method: "GET" }).handler(
   async (): Promise<MonthSummary> => {
     const customer = await requireCustomer();
     const month = toMonthKey(new Date());
-    const monthStart = new Date(`${month}-01T00:00:00${LAGOS_UTC_OFFSET}`);
+    const { start: monthStart } = getMonthRange(month);
 
     const [totals] = await db
       .select({

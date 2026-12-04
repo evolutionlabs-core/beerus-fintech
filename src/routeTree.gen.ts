@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteRouteImport } from './routes/_app/route'
 import { Route as OnboardingRouteRouteImport } from './routes/_onboarding/route'
+import { Route as PrintRouteRouteImport } from './routes/_print/route'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as OnboardingCreateAccountRouteImport } from './routes/_onboarding/create-account'
 import { Route as WebhooksBeerusRouteImport } from './routes/webhooks/beerus'
@@ -19,6 +20,8 @@ import { Route as AppSendIndexRouteImport } from './routes/_app/send/index'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
 import { Route as AppTransactionsIndexRouteImport } from './routes/_app/transactions/index'
 import { Route as AppTransactionsTransaction_idRouteImport } from './routes/_app/transactions/$transaction_id'
+import { Route as PrintReceiptTransaction_idRouteImport } from './routes/_print/receipt/$transaction_id'
+import { Route as PrintStatementMonthRouteImport } from './routes/_print/statement/$month'
 import { Route as AppHomeAddMoneyIndexRouteImport } from './routes/_app/home/add-money/index'
 import { Route as AppSendAmountIndexRouteImport } from './routes/_app/send/amount/index'
 
@@ -28,6 +31,10 @@ const AppRouteRoute = AppRouteRouteImport.update({
 } as any)
 const OnboardingRouteRoute = OnboardingRouteRouteImport.update({
   id: '/_onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrintRouteRoute = PrintRouteRouteImport.update({
+  id: '/_print',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -71,6 +78,17 @@ const AppTransactionsTransaction_idRoute =
     path: '/transactions/$transaction_id',
     getParentRoute: () => AppRouteRoute,
   } as any)
+const PrintReceiptTransaction_idRoute =
+  PrintReceiptTransaction_idRouteImport.update({
+    id: '/receipt/$transaction_id',
+    path: '/receipt/$transaction_id',
+    getParentRoute: () => PrintRouteRoute,
+  } as any)
+const PrintStatementMonthRoute = PrintStatementMonthRouteImport.update({
+  id: '/statement/$month',
+  path: '/statement/$month',
+  getParentRoute: () => PrintRouteRoute,
+} as any)
 const AppHomeAddMoneyIndexRoute = AppHomeAddMoneyIndexRouteImport.update({
   id: '/home/add-money/',
   path: '/home/add-money/',
@@ -87,6 +105,8 @@ export interface FileRoutesByFullPath {
   '/create-account': typeof OnboardingCreateAccountRoute
   '/webhooks/beerus': typeof WebhooksBeerusRoute
   '/transactions/$transaction_id': typeof AppTransactionsTransaction_idRoute
+  '/receipt/$transaction_id': typeof PrintReceiptTransaction_idRoute
+  '/statement/$month': typeof PrintStatementMonthRoute
   '/home/': typeof AppHomeIndexRoute
   '/send/': typeof AppSendIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
@@ -99,6 +119,8 @@ export interface FileRoutesByTo {
   '/create-account': typeof OnboardingCreateAccountRoute
   '/webhooks/beerus': typeof WebhooksBeerusRoute
   '/transactions/$transaction_id': typeof AppTransactionsTransaction_idRoute
+  '/receipt/$transaction_id': typeof PrintReceiptTransaction_idRoute
+  '/statement/$month': typeof PrintStatementMonthRoute
   '/home': typeof AppHomeIndexRoute
   '/send': typeof AppSendIndexRoute
   '/settings': typeof AppSettingsIndexRoute
@@ -110,10 +132,13 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteRouteWithChildren
   '/_onboarding': typeof OnboardingRouteRouteWithChildren
+  '/_print': typeof PrintRouteRouteWithChildren
   '/_onboarding/create-account': typeof OnboardingCreateAccountRoute
   '/webhooks/beerus': typeof WebhooksBeerusRoute
   '/_app/': typeof AppIndexRoute
   '/_app/transactions/$transaction_id': typeof AppTransactionsTransaction_idRoute
+  '/_print/receipt/$transaction_id': typeof PrintReceiptTransaction_idRoute
+  '/_print/statement/$month': typeof PrintStatementMonthRoute
   '/_app/home/': typeof AppHomeIndexRoute
   '/_app/send/': typeof AppSendIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
@@ -128,6 +153,8 @@ export interface FileRouteTypes {
     | '/create-account'
     | '/webhooks/beerus'
     | '/transactions/$transaction_id'
+    | '/receipt/$transaction_id'
+    | '/statement/$month'
     | '/home/'
     | '/send/'
     | '/settings/'
@@ -140,6 +167,8 @@ export interface FileRouteTypes {
     | '/create-account'
     | '/webhooks/beerus'
     | '/transactions/$transaction_id'
+    | '/receipt/$transaction_id'
+    | '/statement/$month'
     | '/home'
     | '/send'
     | '/settings'
@@ -150,10 +179,13 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_app'
     | '/_onboarding'
+    | '/_print'
     | '/_onboarding/create-account'
     | '/webhooks/beerus'
     | '/_app/'
     | '/_app/transactions/$transaction_id'
+    | '/_print/receipt/$transaction_id'
+    | '/_print/statement/$month'
     | '/_app/home/'
     | '/_app/send/'
     | '/_app/settings/'
@@ -165,6 +197,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRouteRoute: typeof AppRouteRouteWithChildren
   OnboardingRouteRoute: typeof OnboardingRouteRouteWithChildren
+  PrintRouteRoute: typeof PrintRouteRouteWithChildren
   WebhooksBeerusRoute: typeof WebhooksBeerusRoute
 }
 
@@ -182,6 +215,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof OnboardingRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_print': {
+      id: '/_print'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof PrintRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -240,6 +280,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTransactionsTransaction_idRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/_print/receipt/$transaction_id': {
+      id: '/_print/receipt/$transaction_id'
+      path: '/receipt/$transaction_id'
+      fullPath: '/receipt/$transaction_id'
+      preLoaderRoute: typeof PrintReceiptTransaction_idRouteImport
+      parentRoute: typeof PrintRouteRoute
+    }
+    '/_print/statement/$month': {
+      id: '/_print/statement/$month'
+      path: '/statement/$month'
+      fullPath: '/statement/$month'
+      preLoaderRoute: typeof PrintStatementMonthRouteImport
+      parentRoute: typeof PrintRouteRoute
+    }
     '/_app/home/add-money/': {
       id: '/_app/home/add-money/'
       path: '/home/add-money'
@@ -295,9 +349,24 @@ const OnboardingRouteRouteWithChildren = OnboardingRouteRoute._addFileChildren(
   OnboardingRouteRouteChildren,
 )
 
+interface PrintRouteRouteChildren {
+  PrintReceiptTransaction_idRoute: typeof PrintReceiptTransaction_idRoute
+  PrintStatementMonthRoute: typeof PrintStatementMonthRoute
+}
+
+const PrintRouteRouteChildren: PrintRouteRouteChildren = {
+  PrintReceiptTransaction_idRoute: PrintReceiptTransaction_idRoute,
+  PrintStatementMonthRoute: PrintStatementMonthRoute,
+}
+
+const PrintRouteRouteWithChildren = PrintRouteRoute._addFileChildren(
+  PrintRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   AppRouteRoute: AppRouteRouteWithChildren,
   OnboardingRouteRoute: OnboardingRouteRouteWithChildren,
+  PrintRouteRoute: PrintRouteRouteWithChildren,
   WebhooksBeerusRoute: WebhooksBeerusRoute,
 }
 export const routeTree = rootRouteImport

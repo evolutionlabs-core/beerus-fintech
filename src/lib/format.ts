@@ -82,6 +82,18 @@ const formatMonthYear = (monthKey: string): string => monthYear.format(monthKeyT
 const isMonthKey = (value: unknown): value is string =>
   typeof value === "string" && MONTH_KEY_PATTERN.test(value);
 
+const LAGOS_UTC_OFFSET = "+01:00";
+
+const getNextMonthKey = (monthKey: string): string => {
+  const [year = 0, month = 1] = monthKey.split("-").map(Number);
+  return new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 7);
+};
+
+const getMonthRange = (monthKey: string): { start: Date; end: Date } => ({
+  start: new Date(`${monthKey}-01T00:00:00${LAGOS_UTC_OFFSET}`),
+  end: new Date(`${getNextMonthKey(monthKey)}-01T00:00:00${LAGOS_UTC_OFFSET}`),
+});
+
 const getRecentMonthKeys = (count: number, now: Date): string[] => {
   const [year = 0, month = 1] = toMonthKey(now).split("-").map(Number);
   return Array.from({ length: count }, (_, offset) =>
@@ -115,6 +127,7 @@ export {
   formatLongDate,
   formatMonthName,
   formatMonthYear,
+  getMonthRange,
   getRecentMonthKeys,
   isMonthKey,
   formatNaira,

@@ -21,12 +21,14 @@ const TransferDetailsList = ({ transfer }: TransferDetailsListProps) => (
       <DetailRow label="Narration">{transfer.narration}</DetailRow>
       <DetailRow label="Date">{formatDateTime(transfer.created_at)}</DetailRow>
       {transfer.failure_reason && <DetailRow label="Reason">{transfer.failure_reason}</DetailRow>}
-      <DetailRow label="Session ID">
-        <span className="flex items-center justify-end gap-1 text-bf-meta font-normal [overflow-wrap:anywhere]">
-          {transfer.session_id}
-          <CopyValueButton value={transfer.session_id} valueName="session ID" isIconOnly />
-        </span>
-      </DetailRow>
+      {transfer.session_id && (
+        <DetailRow label="Session ID">
+          <span className="flex items-center justify-end gap-1 text-bf-meta font-normal [overflow-wrap:anywhere]">
+            {transfer.session_id}
+            <CopyValueButton value={transfer.session_id} valueName="session ID" isIconOnly />
+          </span>
+        </DetailRow>
+      )}
     </DetailList>
   </section>
 );

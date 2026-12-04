@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { and, eq, getColumns } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { db } from "#/db/index.server";
 import { customers, transfers, type Customer } from "#/db/schema";
@@ -23,6 +23,7 @@ import {
 import { NARRATION_MAX_LENGTH, isAccountNumber, isBankCode } from "./send";
 import { requireCustomer } from "./session.server";
 import type { TransferCharges } from "./transfers";
+import { TRANSFER_DETAIL_FIELDS } from "./transfers.server";
 import type {
   Bank,
   ChargesInput,
@@ -31,12 +32,6 @@ import type {
   SendMoneyInput,
   TransferDetail,
 } from "./types";
-
-const {
-  customer_id: _customerId,
-  idempotency_key: _idempotencyKey,
-  ...TRANSFER_DETAIL_FIELDS
-} = getColumns(transfers);
 
 const validateRecipientInput = (input: RecipientInput): RecipientInput => {
   if (!isBankCode(input.bankCode) || !isAccountNumber(input.accountNumber)) {

@@ -32,7 +32,7 @@ const TransactionsPage = () => {
 
   return (
     <div className="flex flex-col gap-7">
-      <TransactionsHeader />
+      <TransactionsHeader month={month} />
       <TransactionsToolbar
         query={q}
         month={month}

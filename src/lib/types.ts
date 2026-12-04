@@ -36,6 +36,13 @@ type MonthSummary = {
 
 type TransferDetail = Omit<Transfer, "customer_id" | "idempotency_key">;
 
+type Statement = {
+  month: string;
+  opening_balance_minor: bigint;
+  closing_balance_minor: bigint;
+  transfers: TransferDetail[];
+};
+
 type Bank = {
   code: Transfer["counterparty_bank_code"];
   name: Transfer["counterparty_bank_name"];
@@ -63,6 +70,7 @@ export type {
   Recipient,
   RecipientInput,
   SendMoneyInput,
+  Statement,
   TransferDetail,
   TransferListItem,
 };
