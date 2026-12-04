@@ -77,6 +77,7 @@ const accountLookupQueryOptions = (bankCode: string, accountNumber: string) =>
   queryOptions({
     queryKey: ["account-lookup", bankCode, accountNumber],
     queryFn: () => lookupRecipient({ data: { bankCode, accountNumber } }),
+    retry: false,
   });
 
 const chargesQueryOptions = (input: ChargesInput) =>

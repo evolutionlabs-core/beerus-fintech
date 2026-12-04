@@ -8,6 +8,7 @@ type AccountLookup =
   | { status: "checking" }
   | { status: "found"; recipient: Recipient }
   | { status: "not-found"; bankName: string }
+  | { status: "unavailable"; bankName: string }
   | { status: "own-account" };
 
 type AccountLookupStatusProps = {
@@ -48,6 +49,14 @@ const AccountLookupStatus = ({ lookup }: AccountLookupStatusProps) => {
     return (
       <p role="alert" className="text-bf-meta text-bf-danger">
         No account with this number at {lookup.bankName}
+      </p>
+    );
+  }
+
+  if (lookup.status === "unavailable") {
+    return (
+      <p role="alert" className="text-bf-meta text-bf-danger">
+        {lookup.bankName} isn't responding right now. Try again later.
       </p>
     );
   }

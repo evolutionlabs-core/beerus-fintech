@@ -91,6 +91,11 @@ const findCustomerRecipient = async (accountNumber: string): Promise<Recipient |
   };
 };
 
+const NO_ACCOUNT_CODES = new Set(["invalid_account", "no_record"]);
+
+const isNoAccount = (error: unknown): boolean =>
+  error instanceof BeerusError && NO_ACCOUNT_CODES.has(error.code);
+
 const findRecipient = async ({
   bankCode,
   accountNumber,
@@ -105,7 +110,7 @@ const findRecipient = async ({
       counterparty_bank_name: account.bank_name,
     };
   } catch (error) {
-    if (error instanceof BeerusError && error.code === "invalid_account") return null;
+    if (isNoAccount(error)) return null;
     throw error;
   }
 };
