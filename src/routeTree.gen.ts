@@ -11,9 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteRouteImport } from './routes/_app/route'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppHomeIndexRouteImport } from './routes/_app/home/index'
 import { Route as AppSendIndexRouteImport } from './routes/_app/send/index'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
 import { Route as AppTransactionsIndexRouteImport } from './routes/_app/transactions/index'
+import { Route as AppTransactionsTransaction_idRouteImport } from './routes/_app/transactions/$transaction_id'
+import { Route as AppHomeAddMoneyIndexRouteImport } from './routes/_app/home/add-money/index'
+import { Route as AppSendAmountIndexRouteImport } from './routes/_app/send/amount/index'
 
 const AppRouteRoute = AppRouteRouteImport.update({
   id: '/_app',
@@ -22,6 +26,11 @@ const AppRouteRoute = AppRouteRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppHomeIndexRoute = AppHomeIndexRouteImport.update({
+  id: '/home/',
+  path: '/home/',
   getParentRoute: () => AppRouteRoute,
 } as any)
 const AppSendIndexRoute = AppSendIndexRouteImport.update({
@@ -39,39 +48,87 @@ const AppTransactionsIndexRoute = AppTransactionsIndexRouteImport.update({
   path: '/transactions/',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppTransactionsTransaction_idRoute =
+  AppTransactionsTransaction_idRouteImport.update({
+    id: '/transactions/$transaction_id',
+    path: '/transactions/$transaction_id',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
+const AppHomeAddMoneyIndexRoute = AppHomeAddMoneyIndexRouteImport.update({
+  id: '/home/add-money/',
+  path: '/home/add-money/',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppSendAmountIndexRoute = AppSendAmountIndexRouteImport.update({
+  id: '/send/amount/',
+  path: '/send/amount/',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/transactions/$transaction_id': typeof AppTransactionsTransaction_idRoute
+  '/home/': typeof AppHomeIndexRoute
   '/send/': typeof AppSendIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
   '/transactions/': typeof AppTransactionsIndexRoute
+  '/home/add-money/': typeof AppHomeAddMoneyIndexRoute
+  '/send/amount/': typeof AppSendAmountIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
+  '/transactions/$transaction_id': typeof AppTransactionsTransaction_idRoute
+  '/home': typeof AppHomeIndexRoute
   '/send': typeof AppSendIndexRoute
   '/settings': typeof AppSettingsIndexRoute
   '/transactions': typeof AppTransactionsIndexRoute
+  '/home/add-money': typeof AppHomeAddMoneyIndexRoute
+  '/send/amount': typeof AppSendAmountIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteRouteWithChildren
   '/_app/': typeof AppIndexRoute
+  '/_app/transactions/$transaction_id': typeof AppTransactionsTransaction_idRoute
+  '/_app/home/': typeof AppHomeIndexRoute
   '/_app/send/': typeof AppSendIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
   '/_app/transactions/': typeof AppTransactionsIndexRoute
+  '/_app/home/add-money/': typeof AppHomeAddMoneyIndexRoute
+  '/_app/send/amount/': typeof AppSendAmountIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/send/' | '/settings/' | '/transactions/'
+  fullPaths:
+    | '/'
+    | '/transactions/$transaction_id'
+    | '/home/'
+    | '/send/'
+    | '/settings/'
+    | '/transactions/'
+    | '/home/add-money/'
+    | '/send/amount/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/send' | '/settings' | '/transactions'
+  to:
+    | '/'
+    | '/transactions/$transaction_id'
+    | '/home'
+    | '/send'
+    | '/settings'
+    | '/transactions'
+    | '/home/add-money'
+    | '/send/amount'
   id:
     | '__root__'
     | '/_app'
     | '/_app/'
+    | '/_app/transactions/$transaction_id'
+    | '/_app/home/'
     | '/_app/send/'
     | '/_app/settings/'
     | '/_app/transactions/'
+    | '/_app/home/add-money/'
+    | '/_app/send/amount/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -92,6 +149,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/home/': {
+      id: '/_app/home/'
+      path: '/home'
+      fullPath: '/home/'
+      preLoaderRoute: typeof AppHomeIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/_app/send/': {
@@ -115,21 +179,50 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTransactionsIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/_app/transactions/$transaction_id': {
+      id: '/_app/transactions/$transaction_id'
+      path: '/transactions/$transaction_id'
+      fullPath: '/transactions/$transaction_id'
+      preLoaderRoute: typeof AppTransactionsTransaction_idRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/home/add-money/': {
+      id: '/_app/home/add-money/'
+      path: '/home/add-money'
+      fullPath: '/home/add-money/'
+      preLoaderRoute: typeof AppHomeAddMoneyIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/send/amount/': {
+      id: '/_app/send/amount/'
+      path: '/send/amount'
+      fullPath: '/send/amount/'
+      preLoaderRoute: typeof AppSendAmountIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
   }
 }
 
 interface AppRouteRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
+  AppTransactionsTransaction_idRoute: typeof AppTransactionsTransaction_idRoute
+  AppHomeIndexRoute: typeof AppHomeIndexRoute
   AppSendIndexRoute: typeof AppSendIndexRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
   AppTransactionsIndexRoute: typeof AppTransactionsIndexRoute
+  AppHomeAddMoneyIndexRoute: typeof AppHomeAddMoneyIndexRoute
+  AppSendAmountIndexRoute: typeof AppSendAmountIndexRoute
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppIndexRoute: AppIndexRoute,
+  AppTransactionsTransaction_idRoute: AppTransactionsTransaction_idRoute,
+  AppHomeIndexRoute: AppHomeIndexRoute,
   AppSendIndexRoute: AppSendIndexRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
   AppTransactionsIndexRoute: AppTransactionsIndexRoute,
+  AppHomeAddMoneyIndexRoute: AppHomeAddMoneyIndexRoute,
+  AppSendAmountIndexRoute: AppSendAmountIndexRoute,
 }
 
 const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(

@@ -7,12 +7,11 @@ type SidebarLinkProps = {
 };
 
 const SidebarLink = ({ item }: SidebarLinkProps) => {
-  const { to, label, icon: Icon, exact } = item;
+  const { to, label, icon: Icon } = item;
 
   return (
     <Link
       to={to}
-      activeOptions={{ exact }}
       className="flex h-11 items-center gap-3 rounded-bf-md px-3 text-bf-button transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bf-brand-text"
       activeProps={{ className: "bg-bf-surface text-bf-ink shadow-bf-pill" }}
       inactiveProps={{

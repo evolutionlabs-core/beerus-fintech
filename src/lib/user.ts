@@ -1,5 +1,3 @@
-const PLACEHOLDER_USER = { name: "Ada Obi" } as const;
-
 const getInitials = (name: string): string =>
   name
     .trim()
@@ -8,4 +6,4 @@ const getInitials = (name: string): string =>
     .map((part) => part.charAt(0).toUpperCase())
     .join("");
 
-export { PLACEHOLDER_USER, getInitials };
+export { getInitials };

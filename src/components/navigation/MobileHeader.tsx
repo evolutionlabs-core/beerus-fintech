@@ -1,7 +1,8 @@
 import { Avatar } from "@heroui/react";
 
 import BeerusBrand from "#/components/brand/BeerusBrand";
-import { PLACEHOLDER_USER, getInitials } from "#/lib/user";
+import { CUSTOMER } from "#/lib/data";
+import { getInitials } from "#/lib/user";
 
 import DarkModeToggleButton from "./DarkModeToggleButton";
 
@@ -11,9 +12,9 @@ const MobileHeader = () => (
       <BeerusBrand />
     </div>
     <DarkModeToggleButton />
-    <Avatar color="accent" variant="soft" role="img" aria-label={PLACEHOLDER_USER.name}>
+    <Avatar color="accent" variant="soft" role="img" aria-label={CUSTOMER.name}>
       <Avatar.Fallback className="text-bf-meta font-semibold">
-        {getInitials(PLACEHOLDER_USER.name)}
+        {getInitials(CUSTOMER.name)}
       </Avatar.Fallback>
     </Avatar>
   </header>

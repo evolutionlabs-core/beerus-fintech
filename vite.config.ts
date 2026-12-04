@@ -22,6 +22,7 @@ const config = defineConfig({
     tanstackStart(),
     viteReact(),
   ]),
+  server: { allowedHosts: ["italicize-dynamic-harness.ngrok-free.dev"] },
 });
 
 export default config;
