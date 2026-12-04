@@ -38,9 +38,9 @@ const SendReview = ({ recipient, amount, balance, narration, onEdit, onSent }: S
   const send = useMutation({
     mutationFn: () => sendMoney({ data: { ...transfer, narration } }),
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["transfers"] });
-      queryClient.invalidateQueries({ queryKey: ["account"] });
-      queryClient.invalidateQueries({ queryKey: ["recipients"] });
+      void queryClient.invalidateQueries({ queryKey: ["transfers"] });
+      void queryClient.invalidateQueries({ queryKey: ["account"] });
+      void queryClient.invalidateQueries({ queryKey: ["recipients"] });
     },
     onSuccess: (transfer) => {
       queryClient.setQueryData(transferQueryOptions(transfer.id).queryKey, transfer);

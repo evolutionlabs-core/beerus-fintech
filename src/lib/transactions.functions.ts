@@ -8,7 +8,7 @@ import { getMonthRange, isMonthKey } from "./format";
 import { getCustomerAccountId } from "./ledger.server";
 import { requireCustomer } from "./session.server";
 import { checkTransfer } from "./stuck-transfers.server";
-import { TRANSFER_DETAIL_FIELDS, TRANSFER_LIST_FIELDS } from "./transfers.server";
+import { TRANSFER_DETAIL_FIELDS, TRANSFER_LIST_FIELDS, toBigInt } from "./transfers.server";
 import type { Statement, TransferDetail, TransferListItem } from "./types";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -26,7 +26,7 @@ const validateTransferId = (id: string): string => {
 const getBalanceBefore = async (accountId: string, before: Date): Promise<bigint> => {
   const [row] = await db
     .select({
-      balance: sql`coalesce(sum(${lines.amount_minor}), 0)::bigint`.mapWith(BigInt),
+      balance: sql`coalesce(sum(${lines.amount_minor}), 0)::bigint`.mapWith(toBigInt),
     })
     .from(lines)
     .innerJoin(entries, eq(entries.id, lines.entry_id))

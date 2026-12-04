@@ -46,7 +46,7 @@ const SendAmountFlow = ({ accountNumber, bankCode }: SendAmountFlowProps) => {
             setStep({ name: "done", transfer });
             return;
           }
-          navigate({
+          void navigate({
             to: "/transactions/$transaction_id",
             params: { transaction_id: transfer.id },
           });
