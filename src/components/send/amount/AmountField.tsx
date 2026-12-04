@@ -2,7 +2,6 @@ import { Description, FieldError, InputGroup, Label, TextField } from "@heroui/r
 
 import { formatAmountInput, sanitizeAmountInput } from "#/lib/amount";
 import { formatNaira } from "#/lib/format";
-import type { TransferCharges } from "#/lib/transfers";
 
 import QuickAmounts from "./QuickAmounts";
 
@@ -10,11 +9,10 @@ type AmountFieldProps = {
   value: string;
   onChange: (value: string) => void;
   balance: bigint;
-  charges: TransferCharges;
   isOverBalance: boolean;
 };
 
-const AmountField = ({ value, onChange, balance, charges, isOverBalance }: AmountFieldProps) => (
+const AmountField = ({ value, onChange, balance, isOverBalance }: AmountFieldProps) => (
   <TextField
     value={formatAmountInput(value)}
     onChange={(next) => onChange(sanitizeAmountInput(next))}
@@ -34,8 +32,7 @@ const AmountField = ({ value, onChange, balance, charges, isOverBalance }: Amoun
     </InputGroup>
     <QuickAmounts onPick={onChange} />
     <Description className="text-bf-meta text-bf-ink-muted tabular-nums">
-      {formatNaira(balance)} available · Fee {formatNaira(charges.fee)} · Stamp duty{" "}
-      {formatNaira(charges.stampDuty)}
+      {formatNaira(balance)} available · Fees show on the next step
     </Description>
     <FieldError className="text-bf-meta text-bf-danger">
       That's more than your available balance

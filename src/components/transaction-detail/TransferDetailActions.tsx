@@ -18,7 +18,7 @@ const TransferDetailActions = ({ transfer, account }: TransferDetailActionsProps
       to="/send/amount"
       search={{
         account: transfer.counterparty_account_number,
-        bank: transfer.counterparty_bank_name,
+        bank: transfer.counterparty_bank_code,
       }}
       className={buttonVariants({ variant: "primary" })}
     >

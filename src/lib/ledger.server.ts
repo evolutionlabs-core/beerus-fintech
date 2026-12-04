@@ -16,6 +16,16 @@ type EntryInput = {
   lines: LineInput[];
 };
 
+type SystemAccountKind = "pool" | "in_flight" | "fees" | "stamp_duty" | "bank_charges";
+
+const SYSTEM_ACCOUNT_KINDS: SystemAccountKind[] = [
+  "pool",
+  "in_flight",
+  "fees",
+  "stamp_duty",
+  "bank_charges",
+];
+
 class InsufficientFundsError extends Error {
   accountId: string;
 
@@ -109,5 +119,31 @@ const balance = async (accountId: string): Promise<bigint> => {
   return account.balance;
 };
 
-export { post, balance, InsufficientFundsError };
-export type { EntryInput, LineInput, Transaction };
+const getSystemAccountIds = async (
+  executor: Database | Transaction = db,
+): Promise<Record<SystemAccountKind, string>> => {
+  const rows = await executor
+    .select({ id: accounts.id, kind: accounts.account_kind })
+    .from(accounts)
+    .where(inArray(accounts.account_kind, SYSTEM_ACCOUNT_KINDS));
+  const ids = Object.fromEntries(rows.map((row) => [row.kind, row.id]));
+  for (const kind of SYSTEM_ACCOUNT_KINDS) {
+    if (!ids[kind]) throw new Error(`System account ${kind} is missing. Run pnpm db:seed.`);
+  }
+  return ids as Record<SystemAccountKind, string>;
+};
+
+const getCustomerAccountId = async (
+  customerId: string,
+  executor: Database | Transaction = db,
+): Promise<string> => {
+  const [account] = await executor
+    .select({ id: accounts.id })
+    .from(accounts)
+    .where(eq(accounts.customer_id, customerId));
+  if (!account) throw new Error(`Customer ${customerId} has no ledger account`);
+  return account.id;
+};
+
+export { post, balance, getCustomerAccountId, getSystemAccountIds, InsufficientFundsError };
+export type { EntryInput, LineInput, SystemAccountKind, Transaction };

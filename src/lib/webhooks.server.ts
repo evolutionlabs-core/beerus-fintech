@@ -1,12 +1,19 @@
 import { createPublicKey, verify, type KeyObject } from "node:crypto";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { db } from "#/db/index.server";
-import { accounts, customers, transfers, type Transfer } from "#/db/schema";
+import { customers, transfers, type Transfer } from "#/db/schema";
 
 import { getBankName, getCredit } from "./beerus.server";
-import { post, type LineInput, type Transaction } from "./ledger.server";
+import {
+  getCustomerAccountId,
+  getSystemAccountIds,
+  post,
+  type LineInput,
+  type SystemAccountKind,
+  type Transaction,
+} from "./ledger.server";
 
 type CreditedEvent = {
   event: "transfer.credited";
@@ -24,16 +31,6 @@ type FinishedEvent = {
 };
 
 type WebhookEvent = CreditedEvent | FinishedEvent;
-
-type SystemAccountKind = "pool" | "in_flight" | "fees" | "stamp_duty" | "bank_charges";
-
-const SYSTEM_ACCOUNT_KINDS: SystemAccountKind[] = [
-  "pool",
-  "in_flight",
-  "fees",
-  "stamp_duty",
-  "bank_charges",
-];
 
 const ED25519_SPKI_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
 
@@ -73,27 +70,6 @@ const signedByBeerus = (
   } catch {
     return false;
   }
-};
-
-const getSystemAccountIds = async (tx: Transaction): Promise<Record<SystemAccountKind, string>> => {
-  const rows = await tx
-    .select({ id: accounts.id, kind: accounts.account_kind })
-    .from(accounts)
-    .where(inArray(accounts.account_kind, SYSTEM_ACCOUNT_KINDS));
-  const ids = Object.fromEntries(rows.map((row) => [row.kind, row.id]));
-  for (const kind of SYSTEM_ACCOUNT_KINDS) {
-    if (!ids[kind]) throw new Error(`System account ${kind} is missing. Run pnpm db:seed.`);
-  }
-  return ids as Record<SystemAccountKind, string>;
-};
-
-const getCustomerAccountId = async (tx: Transaction, customerId: string): Promise<string> => {
-  const [account] = await tx
-    .select({ id: accounts.id })
-    .from(accounts)
-    .where(eq(accounts.customer_id, customerId));
-  if (!account) throw new Error(`Customer ${customerId} has no ledger account`);
-  return account.id;
 };
 
 const nonZeroLines = (lines: LineInput[]): LineInput[] =>
@@ -139,7 +115,7 @@ const handleCredited = async (webhookId: string, event: CreditedEvent): Promise<
     if (!transfer) return;
 
     const system = await getSystemAccountIds(tx);
-    const customerAccountId = await getCustomerAccountId(tx, customer.id);
+    const customerAccountId = await getCustomerAccountId(customer.id, tx);
     await post(
       {
         idempotencyKey: webhookId,
@@ -198,7 +174,7 @@ const handleFinished = async (webhookId: string, event: FinishedEvent): Promise<
       : [
           { accountId: system.in_flight, amountMinor: -held },
           {
-            accountId: await getCustomerAccountId(tx, transfer.customer_id),
+            accountId: await getCustomerAccountId(transfer.customer_id, tx),
             amountMinor: held,
           },
         ];

@@ -2,9 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { parseAmountInput } from "#/lib/amount";
-import { BANK_NAME } from "#/lib/data";
 import { accountLookupQueryOptions, accountOverviewQueryOptions } from "#/lib/queries";
-import { calculateCharges } from "#/lib/transfers";
 import type { TransferDetail } from "#/lib/types";
 
 import RecipientNotFound from "./RecipientNotFound";
@@ -16,11 +14,11 @@ type FlowStep = { name: "form" } | { name: "review" } | { name: "done"; transfer
 
 type SendAmountFlowProps = {
   accountNumber: string;
-  bankName: string;
+  bankCode: string;
 };
 
-const SendAmountFlow = ({ accountNumber, bankName }: SendAmountFlowProps) => {
-  const { data: recipient } = useSuspenseQuery(accountLookupQueryOptions(bankName, accountNumber));
+const SendAmountFlow = ({ accountNumber, bankCode }: SendAmountFlowProps) => {
+  const { data: recipient } = useSuspenseQuery(accountLookupQueryOptions(bankCode, accountNumber));
   const { data: account } = useSuspenseQuery(accountOverviewQueryOptions);
   const [step, setStep] = useState<FlowStep>({ name: "form" });
   const [amountInput, setAmountInput] = useState("");
@@ -31,15 +29,14 @@ const SendAmountFlow = ({ accountNumber, bankName }: SendAmountFlowProps) => {
   if (step.name === "done") return <SendSuccess transfer={step.transfer} />;
 
   const amount = parseAmountInput(amountInput) ?? 0n;
-  const charges = calculateCharges(amount, recipient.counterparty_bank_name === BANK_NAME);
-  const isOverBalance = charges.total > account.balance_minor;
+  const isOverBalance = amount > account.balance_minor;
 
   if (step.name === "review") {
     return (
       <SendReview
         recipient={recipient}
         amount={amount}
-        charges={charges}
+        balance={account.balance_minor}
         narration={narration.trim()}
         onEdit={() => setStep({ name: "form" })}
         onSent={(transfer) => setStep({ name: "done", transfer })}
@@ -55,7 +52,6 @@ const SendAmountFlow = ({ accountNumber, bankName }: SendAmountFlowProps) => {
       narration={narration}
       onNarrationChange={setNarration}
       balance={account.balance_minor}
-      charges={charges}
       isOverBalance={isOverBalance}
       canContinue={amount > 0n && !isOverBalance}
       onContinue={() => setStep({ name: "review" })}

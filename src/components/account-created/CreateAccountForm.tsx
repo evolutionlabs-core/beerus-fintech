@@ -1,6 +1,6 @@
 import { Button, FieldError, Input, Label, TextField } from "@heroui/react";
 import { useForm } from "@tanstack/react-form";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { FormEvent } from "react";
 
 import { CUSTOMER_REF_PATTERN, createAccount } from "#/lib/account.functions";
@@ -22,9 +22,13 @@ const validateName = ({ value }: { value: string }): string | undefined =>
   value.trim() ? undefined : "Enter your full name.";
 
 const CreateAccountForm = ({ onCreated }: CreateAccountFormProps) => {
+  const queryClient = useQueryClient();
   const create = useMutation({
     mutationFn: (values: CreateAccountValues) => createAccount({ data: values }),
-    onSuccess: onCreated,
+    onSuccess: (account) => {
+      queryClient.clear();
+      onCreated(account);
+    },
   });
 
   const form = useForm({
