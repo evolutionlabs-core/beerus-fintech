@@ -24,7 +24,7 @@ You need:
 
 - [Node.js](https://nodejs.org) 22.18 or newer
 - [Vite+](https://viteplus.dev/guide/install): `curl -fsSL https://vite.plus | bash`
-- [PostgreSQL](https://www.postgresql.org/download/) 17, running
+- [PostgreSQL](https://www.postgresql.org/download/), running
 - [Beerus](https://github.com/evolutionlabs-core/beerus) 0.4.0 or newer
 
 Install the app:
