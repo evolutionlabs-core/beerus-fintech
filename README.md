@@ -204,6 +204,9 @@ The result is a `mismatch` of ₦700 with the payment's details. It's saved in t
 ## If something goes wrong
 
 - **Money sent to you doesn't show:** run `beerus business webhooks --bank bank-a`. Check the webhook URL uses port 3000 and `BEERUS_WEBHOOK_PUBLIC_KEY` is the signing key.
+
 - **`401 unauthenticated`:** wrong `BUSINESS_KEY`. Get a new one with `beerus business rekey BUSINESS_ID --bank bank-a`.
+
 - **`System account pool is missing`:** run `vp run db:seed`.
+
 - **Start over:** `beerus reset beerus` deletes everything. Start again from step 1, and update `.env` with the new key.
