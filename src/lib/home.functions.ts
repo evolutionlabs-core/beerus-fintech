@@ -4,7 +4,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { db } from "#/db/index.server";
 import { accounts, transfers } from "#/db/schema";
 
-import { getBankCode, getBankName } from "./beerus.server";
+import { getBankCode, getBankName, nameEnquiry } from "./beerus.server";
 import { getMonthRange, toMonthKey } from "./format";
 import { requireCustomer } from "./session.server";
 import { TRANSFER_LIST_FIELDS, toBigInt } from "./transfers.server";
@@ -33,6 +33,11 @@ const getAccountOverview = createServerFn({ method: "GET" }).handler(
     };
   },
 );
+
+const getPayerSeenName = createServerFn({ method: "GET" }).handler(async (): Promise<string> => {
+  const customer = await requireCustomer();
+  return (await nameEnquiry(getBankCode(), customer.account_number)).account_name;
+});
 
 const getRecentTransfers = createServerFn({ method: "GET" })
   .validator(validateLimit)
@@ -139,6 +144,7 @@ const getRecentRecipients = createServerFn({ method: "GET" })
 
 export {
   getAccountOverview,
+  getPayerSeenName,
   getLatestMoneyIn,
   getMonthSummary,
   getRecentRecipients,

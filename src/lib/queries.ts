@@ -4,6 +4,7 @@ import {
   getAccountOverview,
   getLatestMoneyIn,
   getMonthSummary,
+  getPayerSeenName,
   getRecentRecipients,
   getRecentTransfers,
 } from "./home.functions";
@@ -16,6 +17,11 @@ const RECENT_TRANSFERS_LIMIT = 6;
 const accountOverviewQueryOptions = queryOptions({
   queryKey: ["account", "overview"],
   queryFn: () => getAccountOverview(),
+});
+
+const payerSeenNameQueryOptions = queryOptions({
+  queryKey: ["account", "payer-seen-name"],
+  queryFn: () => getPayerSeenName(),
 });
 
 const recentTransfersQueryOptions = queryOptions({
@@ -95,6 +101,7 @@ export {
   transferQueryOptions,
   transfersByMonthQueryOptions,
   monthSummaryQueryOptions,
+  payerSeenNameQueryOptions,
   sendAgainRecipientsQueryOptions,
   sendRecentRecipientsQueryOptions,
   recentTransfersQueryOptions,

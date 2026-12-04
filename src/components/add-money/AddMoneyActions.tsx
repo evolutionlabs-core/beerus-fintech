@@ -5,9 +5,9 @@ import { useSyncExternalStore } from "react";
 import { useCopyToClipboard } from "#/hooks/useCopyToClipboard";
 import type { AccountOverview } from "#/lib/types";
 
-const formatAccountDetails = (account: AccountOverview): string =>
+const formatAccountDetails = (account: AccountOverview, accountName: string): string =>
   [
-    `Account name: ${account.name}`,
+    `Account name: ${accountName}`,
     `Account number: ${account.account_number}`,
     `Bank: ${account.bank_name}`,
   ].join("\n");
@@ -16,16 +16,17 @@ const subscribeToNothing = (): (() => void) => () => undefined;
 
 type AddMoneyActionsProps = {
   account: AccountOverview;
+  accountName: string;
 };
 
-const AddMoneyActions = ({ account }: AddMoneyActionsProps) => {
+const AddMoneyActions = ({ account, accountName }: AddMoneyActionsProps) => {
   const { isCopied, copy } = useCopyToClipboard();
   const canShare = useSyncExternalStore(
     subscribeToNothing,
     () => "share" in navigator,
     () => false,
   );
-  const details = formatAccountDetails(account);
+  const details = formatAccountDetails(account, accountName);
 
   const share = (): void => {
     navigator.share({ title: "My account details", text: details }).catch(() => undefined);
