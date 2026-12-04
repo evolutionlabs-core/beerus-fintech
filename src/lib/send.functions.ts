@@ -171,7 +171,9 @@ const refund = async (transferId: string, reason: string, sessionId?: string): P
 const submitTransfer = async (transferId: string, request: TransferRequest): Promise<void> => {
   try {
     const result = await sendTransfer(transferId, request);
-    if (result.status === "failed") return refund(transferId, result.response_code);
+    if (result.status === "failed" || result.status === "reversed") {
+      return refund(transferId, result.response_code);
+    }
     await db
       .update(transfers)
       .set({ session_id: result.session_id || null, bank_debit_minor: result.total_debit_minor })
