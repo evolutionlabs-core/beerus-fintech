@@ -15,6 +15,7 @@ import {
 } from "./beerus.server";
 import type { TransferQuote, TransferRequest } from "./beerus.types";
 import {
+  balance,
   getCustomerAccountId,
   getSystemAccountIds,
   InsufficientFundsError,
@@ -110,9 +111,11 @@ const findRecipient = async ({
   }
 };
 
+const NOT_ENOUGH_MONEY = "You don't have enough money for this transfer.";
+
 const rethrowFriendly = (error: unknown): never => {
   if (error instanceof InsufficientFundsError) {
-    throw new Error("You don't have enough money for this transfer.");
+    throw new Error(NOT_ENOUGH_MONEY);
   }
   throw error;
 };
@@ -190,13 +193,30 @@ const submitTransfer = async (transferId: string, request: TransferRequest): Pro
   }
 };
 
+const quoteSend = async (request: TransferRequest): Promise<TransferQuote> => {
+  try {
+    return await quoteTransfer(request);
+  } catch (error) {
+    if (!(error instanceof BeerusError)) throw error;
+    console.error("The sponsor bank refused to quote a send", {
+      code: error.code,
+      requestId: error.requestId,
+      message: error.message,
+    });
+    throw new Error("We can't send this right now. Try again later.");
+  }
+};
+
 const sendToBank = async (
   customerId: string,
   recipient: Recipient,
   input: SendMoneyInput,
 ): Promise<string> => {
+  if ((await balance(await getCustomerAccountId(customerId))) < input.amountMinor) {
+    throw new Error(NOT_ENOUGH_MONEY);
+  }
   const request = toTransferRequest(input, input.narration);
-  const quote = await quoteTransfer(request);
+  const quote = await quoteSend(request);
   const transferId = await holdFunds(customerId, recipient, request, quote);
   await submitTransfer(transferId, request);
   return transferId;
