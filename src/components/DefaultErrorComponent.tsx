@@ -20,7 +20,7 @@ const DefaultErrorComponent = ({ error, reset }: ErrorComponentProps) => {
 
   const retry = (): void => {
     reset();
-    router.invalidate();
+    void router.invalidate();
   };
 
   return (

@@ -67,7 +67,7 @@ const NewRecipientModal = ({ network, onClose }: NewRecipientModalProps) => {
 
   const goToAmount = (): void => {
     if (lookup.status !== "found") return;
-    navigate({
+    void navigate({
       to: "/send/amount",
       search: {
         account: lookup.recipient.counterparty_account_number,

@@ -1,4 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { parseAmountInput } from "#/lib/amount";
@@ -23,6 +24,7 @@ const SendAmountFlow = ({ accountNumber, bankCode }: SendAmountFlowProps) => {
   const [step, setStep] = useState<FlowStep>({ name: "form" });
   const [amountInput, setAmountInput] = useState("");
   const [narration, setNarration] = useState("");
+  const navigate = useNavigate();
 
   if (!recipient) return <RecipientNotFound />;
 
@@ -39,7 +41,16 @@ const SendAmountFlow = ({ accountNumber, bankCode }: SendAmountFlowProps) => {
         balance={account.balance_minor}
         narration={narration.trim()}
         onEdit={() => setStep({ name: "form" })}
-        onSent={(transfer) => setStep({ name: "done", transfer })}
+        onSent={(transfer) => {
+          if (transfer.status === "succeeded") {
+            setStep({ name: "done", transfer });
+            return;
+          }
+          void navigate({
+            to: "/transactions/$transaction_id",
+            params: { transaction_id: transfer.id },
+          });
+        }}
       />
     );
   }

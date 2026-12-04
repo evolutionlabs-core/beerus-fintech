@@ -94,6 +94,11 @@ const getMonthRange = (monthKey: string): { start: Date; end: Date } => ({
   end: new Date(`${getNextMonthKey(monthKey)}-01T00:00:00${LAGOS_UTC_OFFSET}`),
 });
 
+const getDayRange = (dayKey: string): { start: Date; end: Date } => {
+  const start = new Date(`${dayKey}T00:00:00${LAGOS_UTC_OFFSET}`);
+  return { start, end: new Date(start.getTime() + ONE_DAY_MS) };
+};
+
 const getRecentMonthKeys = (count: number, now: Date): string[] => {
   const [year = 0, month = 1] = toMonthKey(now).split("-").map(Number);
   return Array.from({ length: count }, (_, offset) =>
@@ -127,6 +132,7 @@ export {
   formatLongDate,
   formatMonthName,
   formatMonthYear,
+  getDayRange,
   getMonthRange,
   getRecentMonthKeys,
   isMonthKey,

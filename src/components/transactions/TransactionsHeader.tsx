@@ -6,6 +6,7 @@ import { Link } from "@tanstack/react-router";
 import AsyncBoundary from "#/components/AsyncBoundary";
 import PageTitle from "#/components/PageTitle";
 
+import RefreshTransactionsButton from "./RefreshTransactionsButton";
 import TransactionsAccountLine from "./TransactionsAccountLine";
 
 type TransactionsHeaderProps = {
@@ -24,15 +25,18 @@ const TransactionsHeader = ({ month }: TransactionsHeaderProps) => (
         <TransactionsAccountLine />
       </AsyncBoundary>
     </div>
-    <Link
-      to="/statement/$month"
-      params={{ month }}
-      target="_blank"
-      className={buttonVariants({ variant: "outline" })}
-    >
-      <DownloadSimpleIcon size={16} aria-hidden />
-      Download statement
-    </Link>
+    <div className="flex flex-wrap gap-2">
+      <RefreshTransactionsButton />
+      <Link
+        to="/statement/$month"
+        params={{ month }}
+        target="_blank"
+        className={buttonVariants({ variant: "outline" })}
+      >
+        <DownloadSimpleIcon size={16} aria-hidden />
+        Download statement
+      </Link>
+    </div>
   </div>
 );
 

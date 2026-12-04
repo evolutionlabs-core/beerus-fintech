@@ -7,6 +7,7 @@ import TransferDetailHeader from "./TransferDetailHeader";
 import TransferDetailsList from "./TransferDetailsList";
 import TransferNotFound from "./TransferNotFound";
 import TransferProgress from "./TransferProgress";
+import TransferStatusCheck from "./TransferStatusCheck";
 import TransferStatusNotice from "./TransferStatusNotice";
 
 type TransferDetailViewProps = {
@@ -20,6 +21,7 @@ const TransferDetailView = ({ transferId }: TransferDetailViewProps) => {
   if (!transfer) return <TransferNotFound />;
 
   const showBreakdown = transfer.direction === "out" && transfer.status !== "failed";
+  const isPendingSend = transfer.direction === "out" && transfer.status === "pending";
 
   return (
     <>
@@ -32,6 +34,7 @@ const TransferDetailView = ({ transferId }: TransferDetailViewProps) => {
         </div>
         <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-6">
           <TransferProgress transfer={transfer} />
+          {isPendingSend && <TransferStatusCheck transferId={transfer.id} />}
         </aside>
       </div>
     </>

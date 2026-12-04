@@ -3,6 +3,7 @@ import DetailList from "#/components/DetailList";
 import DetailRow from "#/components/DetailRow";
 import SectionHeader from "#/components/SectionHeader";
 import { formatDateTime } from "#/lib/format";
+import { getFailureReason } from "#/lib/transfers";
 import type { TransferDetail } from "#/lib/types";
 
 type TransferDetailsListProps = {
@@ -20,7 +21,9 @@ const TransferDetailsList = ({ transfer }: TransferDetailsListProps) => (
       <DetailRow label="Bank">{transfer.counterparty_bank_name}</DetailRow>
       <DetailRow label="Narration">{transfer.narration}</DetailRow>
       <DetailRow label="Date">{formatDateTime(transfer.created_at)}</DetailRow>
-      {transfer.failure_reason && <DetailRow label="Reason">{transfer.failure_reason}</DetailRow>}
+      {transfer.status === "failed" && (
+        <DetailRow label="Reason">{getFailureReason(transfer)}</DetailRow>
+      )}
       {transfer.session_id && (
         <DetailRow label="Session ID">
           <span className="flex items-center justify-end gap-1 text-bf-meta font-normal [overflow-wrap:anywhere]">

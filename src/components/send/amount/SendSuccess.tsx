@@ -18,9 +18,7 @@ const SendSuccess = ({ transfer }: SendSuccessProps) => (
       >
         <CheckIcon size={30} />
       </span>
-      <p className="mt-2 text-bf-label font-normal text-bf-ink-muted">
-        {transfer.status === "pending" ? "On its way" : "Sent"}
-      </p>
+      <p className="mt-2 text-bf-label font-normal text-bf-ink-muted">Sent</p>
       <p className="text-bf-display text-bf-ink tabular-nums">
         {formatNaira(transfer.amount_minor)}
       </p>

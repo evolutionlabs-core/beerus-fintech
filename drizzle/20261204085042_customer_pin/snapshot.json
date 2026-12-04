@@ -2,49 +2,83 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "9698690e-d231-438d-be2f-b33dc4ad0e61",
-  "prevIds": ["9fdaedc8-b3e1-4d91-bcbf-7d46c93a3831"],
+  "id": "1fbcc330-cd02-403c-beba-6d030f5178d4",
+  "prevIds": [
+    "f6717116-7dd8-42f7-bb19-a91a9ea095bd"
+  ],
   "footprints": [
     {
       "statementType": "add_column",
-      "statementTarget": ["column", "public", "customers", "pin_hash"],
+      "statementTarget": [
+        "column",
+        "public",
+        "customers",
+        "pin_hash"
+      ],
       "writes": [
         "s|col|public.customers.pin_hash",
         "n|col|public.customers.pin_hash",
         "e|col|public.customers.pin_hash"
       ],
-      "reads": ["n|tbl|public.customers", "n|sch|public"]
+      "reads": [
+        "n|tbl|public.customers",
+        "n|sch|public"
+      ]
     },
     {
       "statementType": "add_column",
-      "statementTarget": ["column", "public", "customers", "pin_failures"],
+      "statementTarget": [
+        "column",
+        "public",
+        "customers",
+        "pin_failures"
+      ],
       "writes": [
         "s|col|public.customers.pin_failures",
         "n|col|public.customers.pin_failures",
         "e|col|public.customers.pin_failures"
       ],
-      "reads": ["n|tbl|public.customers", "n|sch|public"]
+      "reads": [
+        "n|tbl|public.customers",
+        "n|sch|public"
+      ]
     },
     {
       "statementType": "add_column",
-      "statementTarget": ["column", "public", "customers", "pin_locked_until"],
+      "statementTarget": [
+        "column",
+        "public",
+        "customers",
+        "pin_locked_until"
+      ],
       "writes": [
         "s|col|public.customers.pin_locked_until",
         "n|col|public.customers.pin_locked_until",
         "e|col|public.customers.pin_locked_until"
       ],
-      "reads": ["n|tbl|public.customers", "n|sch|public"]
+      "reads": [
+        "n|tbl|public.customers",
+        "n|sch|public"
+      ]
     },
     {
       "statementType": "add_check",
-      "statementTarget": ["table", "public", "customers"],
+      "statementTarget": [
+        "table",
+        "public",
+        "customers"
+      ],
       "writes": [
         "s|ck|public.customers.pin_failures_check",
         "n|ck|public.customers.pin_failures_check",
         "e|ck|public.customers.pin_failures_check",
         "n|con|public.customers.pin_failures_check"
       ],
-      "reads": ["n|tbl|public.customers", "n|sch|public", "n|col|public.customers.pin_failures"]
+      "reads": [
+        "n|tbl|public.customers",
+        "n|sch|public",
+        "n|col|public.customers.pin_failures"
+      ]
     }
   ],
   "deltas": [

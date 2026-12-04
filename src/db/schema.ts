@@ -2,8 +2,10 @@ import { sql } from "drizzle-orm";
 import {
   bigint,
   check,
+  date,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   text,
@@ -12,6 +14,8 @@ import {
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
+
+import type { Mismatch } from "../lib/reconcile.types";
 
 const accountKindEnum = pgEnum("account_kind", [
   "customer",
@@ -25,6 +29,7 @@ const accountKindEnum = pgEnum("account_kind", [
 const transferDirectionEnum = pgEnum("direction", ["in", "out"]);
 const transferChannelEnum = pgEnum("transfer_channel", ["nip", "internal"]);
 const transferStatusEnum = pgEnum("transfer_status", ["pending", "succeeded", "failed"]);
+const reconciliationStatusEnum = pgEnum("reconciliation_status", ["ok", "mismatch"]);
 
 const accounts = pgTable(
   "accounts",
@@ -134,21 +139,36 @@ const entries = pgTable(
   (table) => [index("entries_transfer_id_idx").on(table.transfer_id)],
 );
 
+const reconciliations = pgTable("reconciliations", {
+  id: uuid().primaryKey().defaultRandom(),
+  day: date({ mode: "string" }).unique().notNull(),
+  ran_at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  bank_balance_minor: bigint({ mode: "bigint" }).notNull(),
+  ledger_balance_minor: bigint({ mode: "bigint" }).notNull(),
+  in_flight_minor: bigint({ mode: "bigint" }).notNull(),
+  difference_minor: bigint({ mode: "bigint" }).notNull(),
+  status: reconciliationStatusEnum().notNull(),
+  mismatches: jsonb().$type<Mismatch[]>().notNull(),
+});
+
 type Account = typeof accounts.$inferSelect;
 type Customer = typeof customers.$inferSelect;
 type Line = typeof lines.$inferSelect;
 type Transfer = typeof transfers.$inferSelect;
 type Entry = typeof entries.$inferSelect;
+type Reconciliation = typeof reconciliations.$inferSelect;
 
 export {
   accountKindEnum,
   transferDirectionEnum,
   transferChannelEnum,
   transferStatusEnum,
+  reconciliationStatusEnum,
   accounts,
   customers,
   lines,
   transfers,
   entries,
+  reconciliations,
 };
-export type { Account, Customer, Line, Transfer, Entry };
+export type { Account, Customer, Line, Transfer, Entry, Reconciliation };
