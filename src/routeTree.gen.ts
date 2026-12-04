@@ -14,6 +14,7 @@ import { Route as OnboardingRouteRouteImport } from './routes/_onboarding/route'
 import { Route as PrintRouteRouteImport } from './routes/_print/route'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as OnboardingCreateAccountRouteImport } from './routes/_onboarding/create-account'
+import { Route as OnboardingLogInRouteImport } from './routes/_onboarding/log-in'
 import { Route as WebhooksBeerusRouteImport } from './routes/webhooks/beerus'
 import { Route as AppHomeIndexRouteImport } from './routes/_app/home/index'
 import { Route as AppSendIndexRouteImport } from './routes/_app/send/index'
@@ -45,6 +46,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
 const OnboardingCreateAccountRoute = OnboardingCreateAccountRouteImport.update({
   id: '/create-account',
   path: '/create-account',
+  getParentRoute: () => OnboardingRouteRoute,
+} as any)
+const OnboardingLogInRoute = OnboardingLogInRouteImport.update({
+  id: '/log-in',
+  path: '/log-in',
   getParentRoute: () => OnboardingRouteRoute,
 } as any)
 const WebhooksBeerusRoute = WebhooksBeerusRouteImport.update({
@@ -103,6 +109,7 @@ const AppSendAmountIndexRoute = AppSendAmountIndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/create-account': typeof OnboardingCreateAccountRoute
+  '/log-in': typeof OnboardingLogInRoute
   '/webhooks/beerus': typeof WebhooksBeerusRoute
   '/transactions/$transaction_id': typeof AppTransactionsTransaction_idRoute
   '/receipt/$transaction_id': typeof PrintReceiptTransaction_idRoute
@@ -117,6 +124,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/create-account': typeof OnboardingCreateAccountRoute
+  '/log-in': typeof OnboardingLogInRoute
   '/webhooks/beerus': typeof WebhooksBeerusRoute
   '/transactions/$transaction_id': typeof AppTransactionsTransaction_idRoute
   '/receipt/$transaction_id': typeof PrintReceiptTransaction_idRoute
@@ -134,6 +142,7 @@ export interface FileRoutesById {
   '/_onboarding': typeof OnboardingRouteRouteWithChildren
   '/_print': typeof PrintRouteRouteWithChildren
   '/_onboarding/create-account': typeof OnboardingCreateAccountRoute
+  '/_onboarding/log-in': typeof OnboardingLogInRoute
   '/webhooks/beerus': typeof WebhooksBeerusRoute
   '/_app/': typeof AppIndexRoute
   '/_app/transactions/$transaction_id': typeof AppTransactionsTransaction_idRoute
@@ -151,6 +160,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/create-account'
+    | '/log-in'
     | '/webhooks/beerus'
     | '/transactions/$transaction_id'
     | '/receipt/$transaction_id'
@@ -165,6 +175,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/create-account'
+    | '/log-in'
     | '/webhooks/beerus'
     | '/transactions/$transaction_id'
     | '/receipt/$transaction_id'
@@ -181,6 +192,7 @@ export interface FileRouteTypes {
     | '/_onboarding'
     | '/_print'
     | '/_onboarding/create-account'
+    | '/_onboarding/log-in'
     | '/webhooks/beerus'
     | '/_app/'
     | '/_app/transactions/$transaction_id'
@@ -236,6 +248,13 @@ declare module '@tanstack/react-router' {
       path: '/create-account'
       fullPath: '/create-account'
       preLoaderRoute: typeof OnboardingCreateAccountRouteImport
+      parentRoute: typeof OnboardingRouteRoute
+    }
+    '/_onboarding/log-in': {
+      id: '/_onboarding/log-in'
+      path: '/log-in'
+      fullPath: '/log-in'
+      preLoaderRoute: typeof OnboardingLogInRouteImport
       parentRoute: typeof OnboardingRouteRoute
     }
     '/webhooks/beerus': {
@@ -339,10 +358,12 @@ const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
 
 interface OnboardingRouteRouteChildren {
   OnboardingCreateAccountRoute: typeof OnboardingCreateAccountRoute
+  OnboardingLogInRoute: typeof OnboardingLogInRoute
 }
 
 const OnboardingRouteRouteChildren: OnboardingRouteRouteChildren = {
   OnboardingCreateAccountRoute: OnboardingCreateAccountRoute,
+  OnboardingLogInRoute: OnboardingLogInRoute,
 }
 
 const OnboardingRouteRouteWithChildren = OnboardingRouteRoute._addFileChildren(

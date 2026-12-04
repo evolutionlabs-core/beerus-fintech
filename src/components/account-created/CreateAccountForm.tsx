@@ -1,9 +1,11 @@
 import { Button, FieldError, Input, Label, TextField } from "@heroui/react";
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import type { FormEvent } from "react";
 
-import { CUSTOMER_REF_PATTERN, createAccount } from "#/lib/account.functions";
+import { createAccount } from "#/lib/account.functions";
+import { PIN_LENGTH, PIN_PATTERN } from "#/lib/pin";
 import type { CreatedAccount } from "#/lib/types";
 
 type CreateAccountFormProps = {
@@ -11,12 +13,12 @@ type CreateAccountFormProps = {
 };
 
 type CreateAccountValues = {
-  customerRef: string;
   name: string;
+  pin: string;
 };
 
-const validateCustomerRef = ({ value }: { value: string }): string | undefined =>
-  CUSTOMER_REF_PATTERN.test(value.trim()) ? undefined : "Use 1 to 64 letters, digits, - or _.";
+const validatePin = ({ value }: { value: string }): string | undefined =>
+  PIN_PATTERN.test(value) ? undefined : "Use exactly 4 digits.";
 
 const validateName = ({ value }: { value: string }): string | undefined =>
   value.trim() ? undefined : "Enter your full name.";
@@ -32,13 +34,13 @@ const CreateAccountForm = ({ onCreated }: CreateAccountFormProps) => {
   });
 
   const form = useForm({
-    defaultValues: { customerRef: "", name: "" } satisfies CreateAccountValues,
+    defaultValues: { name: "", pin: "" } satisfies CreateAccountValues,
     onSubmit: ({ value }) => create.mutate(value),
   });
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    form.handleSubmit();
+    void form.handleSubmit();
   };
 
   return (
@@ -53,34 +55,6 @@ const CreateAccountForm = ({ onCreated }: CreateAccountFormProps) => {
       </div>
 
       <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-        <form.Field name="customerRef" validators={{ onBlur: validateCustomerRef }}>
-          {(field) => (
-            <TextField
-              name={field.name}
-              value={field.state.value}
-              onChange={field.handleChange}
-              onBlur={field.handleBlur}
-              isInvalid={!field.state.meta.isValid}
-              isRequired
-              className="flex flex-col gap-2"
-            >
-              <Label className="text-bf-label text-bf-ink">Customer ID</Label>
-              <Input
-                autoComplete="username"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                maxLength={64}
-                placeholder="cus_1234567890"
-                className="h-12 text-bf-body"
-              />
-              <FieldError className="text-bf-meta text-bf-danger">
-                {field.state.meta.errors[0]}
-              </FieldError>
-            </TextField>
-          )}
-        </form.Field>
-
         <form.Field name="name" validators={{ onBlur: validateName }}>
           {(field) => (
             <TextField
@@ -93,10 +67,33 @@ const CreateAccountForm = ({ onCreated }: CreateAccountFormProps) => {
               className="flex flex-col gap-2"
             >
               <Label className="text-bf-label text-bf-ink">Full name</Label>
+              <Input autoComplete="name" placeholder="Ada Obi" className="h-12 text-bf-body" />
+              <FieldError className="text-bf-meta text-bf-danger">
+                {field.state.meta.errors[0]}
+              </FieldError>
+            </TextField>
+          )}
+        </form.Field>
+
+        <form.Field name="pin" validators={{ onBlur: validatePin }}>
+          {(field) => (
+            <TextField
+              name={field.name}
+              type="password"
+              value={field.state.value}
+              onChange={field.handleChange}
+              onBlur={field.handleBlur}
+              isInvalid={!field.state.meta.isValid}
+              isRequired
+              className="flex flex-col gap-2"
+            >
+              <Label className="text-bf-label text-bf-ink">Transfer PIN</Label>
               <Input
-                autoComplete="name"
+                autoComplete="new-password"
+                inputMode="numeric"
+                maxLength={PIN_LENGTH}
                 enterKeyHint="done"
-                placeholder="Ada Obi"
+                placeholder="4 digits"
                 className="h-12 text-bf-body"
               />
               <FieldError className="text-bf-meta text-bf-danger">
@@ -116,6 +113,13 @@ const CreateAccountForm = ({ onCreated }: CreateAccountFormProps) => {
           {create.isPending ? "Creating account…" : "Create account"}
         </Button>
       </form>
+
+      <p className="text-center text-bf-label font-normal text-bf-ink-muted">
+        Already have an account?{" "}
+        <Link to="/log-in" className="text-bf-ink underline">
+          Log in
+        </Link>
+      </p>
     </>
   );
 };

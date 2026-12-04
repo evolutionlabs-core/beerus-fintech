@@ -1,0 +1,110 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "9698690e-d231-438d-be2f-b33dc4ad0e61",
+  "prevIds": ["9fdaedc8-b3e1-4d91-bcbf-7d46c93a3831"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "customers", "pin_hash"],
+      "writes": [
+        "s|col|public.customers.pin_hash",
+        "n|col|public.customers.pin_hash",
+        "e|col|public.customers.pin_hash"
+      ],
+      "reads": ["n|tbl|public.customers", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "customers", "pin_failures"],
+      "writes": [
+        "s|col|public.customers.pin_failures",
+        "n|col|public.customers.pin_failures",
+        "e|col|public.customers.pin_failures"
+      ],
+      "reads": ["n|tbl|public.customers", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "customers", "pin_locked_until"],
+      "writes": [
+        "s|col|public.customers.pin_locked_until",
+        "n|col|public.customers.pin_locked_until",
+        "e|col|public.customers.pin_locked_until"
+      ],
+      "reads": ["n|tbl|public.customers", "n|sch|public"]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": ["table", "public", "customers"],
+      "writes": [
+        "s|ck|public.customers.pin_failures_check",
+        "n|ck|public.customers.pin_failures_check",
+        "e|ck|public.customers.pin_failures_check",
+        "n|con|public.customers.pin_failures_check"
+      ],
+      "reads": ["n|tbl|public.customers", "n|sch|public", "n|col|public.customers.pin_failures"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "pin_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "pin_failures",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "pin_locked_until",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "pin_failures_check",
+        "value": "\"pin_failures\" >= 0",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

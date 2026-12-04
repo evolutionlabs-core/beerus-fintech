@@ -1,6 +1,6 @@
-import { buttonVariants } from "@heroui/styles";
 import { LockIcon } from "@phosphor-icons/react";
-import { Link } from "@tanstack/react-router";
+
+import { PIN_LOCK_MINUTES } from "#/lib/pin";
 
 const PinLocked = () => (
   <div role="alert" className="flex flex-col items-center gap-3 py-4 text-center">
@@ -12,11 +12,8 @@ const PinLocked = () => (
     </span>
     <p className="text-bf-section-title text-bf-ink">PIN locked</p>
     <p className="text-bf-label font-normal text-bf-ink-muted">
-      Too many wrong tries. Reset your PIN to send money again.
+      Too many wrong tries. Try again in {PIN_LOCK_MINUTES} minutes.
     </p>
-    <Link to="/settings" className={buttonVariants({ variant: "outline", className: "mt-1" })}>
-      Reset PIN
-    </Link>
   </div>
 );
 
