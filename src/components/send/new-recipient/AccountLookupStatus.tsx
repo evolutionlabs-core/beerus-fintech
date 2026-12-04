@@ -7,7 +7,8 @@ type AccountLookup =
   | { status: "idle" }
   | { status: "checking" }
   | { status: "found"; recipient: Recipient }
-  | { status: "not-found"; bankName: string };
+  | { status: "not-found"; bankName: string }
+  | { status: "own-account" };
 
 type AccountLookupStatusProps = {
   lookup: AccountLookup;
@@ -31,6 +32,14 @@ const AccountLookupStatus = ({ lookup }: AccountLookupStatusProps) => {
       >
         <CheckCircleIcon size={20} aria-hidden />
         {lookup.recipient.counterparty_name}
+      </p>
+    );
+  }
+
+  if (lookup.status === "own-account") {
+    return (
+      <p role="alert" className="text-bf-meta text-bf-danger">
+        You can't send money to yourself
       </p>
     );
   }

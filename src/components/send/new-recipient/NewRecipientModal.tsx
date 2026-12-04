@@ -3,7 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { accountLookupQueryOptions, banksQueryOptions } from "#/lib/queries";
+import {
+  accountLookupQueryOptions,
+  accountOverviewQueryOptions,
+  banksQueryOptions,
+} from "#/lib/queries";
 import { ACCOUNT_NUMBER_LENGTH } from "#/lib/send";
 import type { SendNetwork } from "#/lib/send";
 import type { Recipient } from "#/lib/types";
@@ -15,6 +19,7 @@ import BankComboBox from "./BankComboBox";
 
 type LookupInput = {
   isComplete: boolean;
+  isOwnAccount: boolean;
   isFetching: boolean;
   recipient: Recipient | null | undefined;
   bankName: string | undefined;
@@ -22,11 +27,13 @@ type LookupInput = {
 
 const toAccountLookup = ({
   isComplete,
+  isOwnAccount,
   isFetching,
   recipient,
   bankName,
 }: LookupInput): AccountLookup => {
   if (!isComplete || !bankName) return { status: "idle" };
+  if (isOwnAccount) return { status: "own-account" };
   if (isFetching) return { status: "checking" };
   if (recipient) return { status: "found", recipient };
   return { status: "not-found", bankName };
@@ -43,15 +50,20 @@ const NewRecipientModal = ({ network, onClose }: NewRecipientModalProps) => {
   const [accountNumber, setAccountNumber] = useState("");
   const navigate = useNavigate();
   const { data: banks = [] } = useQuery(banksQueryOptions);
-  const bankName = banks.find((bank) => bank.code === bankCode)?.name;
+  const { data: account } = useQuery(accountOverviewQueryOptions);
+  const selectedBankCode = isBeerus ? (account?.bank_code ?? null) : bankCode;
+  const bankName = isBeerus
+    ? account?.bank_name
+    : banks.find((bank) => bank.code === bankCode)?.name;
 
-  const isComplete = bankCode !== null && accountNumber.length === ACCOUNT_NUMBER_LENGTH;
+  const isComplete = selectedBankCode !== null && accountNumber.length === ACCOUNT_NUMBER_LENGTH;
+  const isOwnAccount = isBeerus && accountNumber === account?.account_number;
   const { data: recipient, isFetching } = useQuery({
-    ...accountLookupQueryOptions(bankCode ?? "", accountNumber),
-    enabled: isComplete,
+    ...accountLookupQueryOptions(selectedBankCode ?? "", accountNumber),
+    enabled: isComplete && !isOwnAccount,
   });
 
-  const lookup = toAccountLookup({ isComplete, isFetching, recipient, bankName });
+  const lookup = toAccountLookup({ isComplete, isOwnAccount, isFetching, recipient, bankName });
 
   const goToAmount = (): void => {
     if (lookup.status !== "found") return;
@@ -80,7 +92,7 @@ const NewRecipientModal = ({ network, onClose }: NewRecipientModalProps) => {
               <AccountNumberField
                 value={accountNumber}
                 onChange={setAccountNumber}
-                isInvalid={lookup.status === "not-found"}
+                isInvalid={lookup.status === "not-found" || lookup.status === "own-account"}
               />
               <AccountLookupStatus lookup={lookup} />
             </div>

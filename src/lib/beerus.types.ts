@@ -2,6 +2,7 @@ type BeerusConfig = {
   url: string;
   key: string;
   bankName: string;
+  bankCode: string;
 };
 
 type ListResponse<T> = { data: T[] };
