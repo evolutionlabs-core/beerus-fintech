@@ -21,6 +21,7 @@ type LookupInput = {
   isComplete: boolean;
   isOwnAccount: boolean;
   isFetching: boolean;
+  isError: boolean;
   recipient: Recipient | null | undefined;
   bankName: string | undefined;
 };
@@ -29,12 +30,14 @@ const toAccountLookup = ({
   isComplete,
   isOwnAccount,
   isFetching,
+  isError,
   recipient,
   bankName,
 }: LookupInput): AccountLookup => {
   if (!isComplete || !bankName) return { status: "idle" };
   if (isOwnAccount) return { status: "own-account" };
   if (isFetching) return { status: "checking" };
+  if (isError) return { status: "unavailable", bankName };
   if (recipient) return { status: "found", recipient };
   return { status: "not-found", bankName };
 };
@@ -58,12 +61,23 @@ const NewRecipientModal = ({ network, onClose }: NewRecipientModalProps) => {
 
   const isComplete = selectedBankCode !== null && accountNumber.length === ACCOUNT_NUMBER_LENGTH;
   const isOwnAccount = isBeerus && accountNumber === account?.account_number;
-  const { data: recipient, isFetching } = useQuery({
+  const {
+    data: recipient,
+    isFetching,
+    isError,
+  } = useQuery({
     ...accountLookupQueryOptions(selectedBankCode ?? "", accountNumber),
     enabled: isComplete && !isOwnAccount,
   });
 
-  const lookup = toAccountLookup({ isComplete, isOwnAccount, isFetching, recipient, bankName });
+  const lookup = toAccountLookup({
+    isComplete,
+    isOwnAccount,
+    isFetching,
+    isError,
+    recipient,
+    bankName,
+  });
 
   const goToAmount = (): void => {
     if (lookup.status !== "found") return;

@@ -5,7 +5,7 @@ import { transfers } from "#/db/schema";
 
 import { BeerusError, getTransfer } from "./beerus.server";
 import type { TransferLookup } from "./beerus.types";
-import { refundTransfer, settleTransfer } from "./settlement.server";
+import { laterFailureReason, refundTransfer, settleTransfer } from "./settlement.server";
 
 const STUCK_AFTER_MS = 2 * 60 * 1000;
 
@@ -38,7 +38,7 @@ const checkTransfer = async ({ id, created_at }: PendingSend): Promise<void> => 
     await settleTransfer(id, { ...outcome, idempotencyKey: `settle:${id}` });
   }
   if (lookup.status === "failed") {
-    await refundTransfer(id, lookup.response_code || "failed", {
+    await refundTransfer(id, laterFailureReason(lookup.response_code || "failed"), {
       ...outcome,
       idempotencyKey: `refund:${id}`,
     });

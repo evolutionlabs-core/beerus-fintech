@@ -99,6 +99,11 @@ const findCustomerRecipient = async (accountNumber: string): Promise<Recipient |
   };
 };
 
+const NO_ACCOUNT_CODES = new Set(["invalid_account", "no_record"]);
+
+const isNoAccount = (error: unknown): boolean =>
+  error instanceof BeerusError && NO_ACCOUNT_CODES.has(error.code);
+
 const findRecipient = async ({
   bankCode,
   accountNumber,
@@ -113,7 +118,7 @@ const findRecipient = async ({
       counterparty_bank_name: account.bank_name,
     };
   } catch (error) {
-    if (error instanceof BeerusError && error.code === "invalid_account") return null;
+    if (isNoAccount(error)) return null;
     throw error;
   }
 };
@@ -179,7 +184,9 @@ const refund = async (transferId: string, reason: string, sessionId?: string): P
 const submitTransfer = async (transferId: string, request: TransferRequest): Promise<void> => {
   try {
     const result = await sendTransfer(transferId, request);
-    if (result.status === "failed") return refund(transferId, result.response_code);
+    if (result.status === "failed" || result.status === "reversed") {
+      return refund(transferId, result.response_code);
+    }
     await db
       .update(transfers)
       .set({ session_id: result.session_id || null, bank_debit_minor: result.total_debit_minor })
