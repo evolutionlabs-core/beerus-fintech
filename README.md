@@ -2,6 +2,8 @@
 
 An example fintech app that runs on [Beerus](https://github.com/evolutionlabs-core/beerus), a copy of Nigeria's banking system on your laptop. It shows what your fintech looks like connected to Beerus, and gives you a working app to break and test things with before you try them on your own.
 
+<p align="center"><img src="docs/home.png" alt="The Beerus Fintech home screen: balance, account number, recent transfers in and out, and fees" width="720"></p>
+
 ## What it does
 
 - **Open an account.** Sign up with a name and a 4-digit PIN and get an account number at your sponsor bank.
@@ -154,18 +156,6 @@ beerus fault timeout --bank bank-b --outcome credited
 ```
 
 Send money to Ada. The app shows it pending. About 2 minutes later it's marked successful. Ada has the money and you're charged once.
-
-Don't want to wait 2 minutes? Tell Beerus to check timed-out transfers after 20 seconds, then tap **Check status** on the pending transfer:
-
-```bash
-beerus export -o setup.yaml
-```
-
-Set `tsq_after: 20s` in `setup.yaml`, then:
-
-```bash
-beerus apply -f setup.yaml
-```
 
 ### The bank's answer gets lost
 
