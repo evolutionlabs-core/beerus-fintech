@@ -1,7 +1,8 @@
 import { Button } from "@heroui/react";
 import { CaretLeftIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 
 import DetailList from "#/components/DetailList";
 import DetailRow from "#/components/DetailRow";
@@ -21,11 +22,14 @@ type SendReviewProps = {
   onSent: (transfer: TransferDetail) => void;
 };
 
+const SLOW_SEND_MS = 4000;
+
 const formatCharge = (value: bigint | undefined): string =>
   value === undefined ? "…" : formatNaira(value);
 
 const SendReview = ({ recipient, amount, balance, narration, onEdit, onSent }: SendReviewProps) => {
   const [isPinOpen, setIsPinOpen] = useState(false);
+  const [isSlow, setIsSlow] = useState(false);
   const queryClient = useQueryClient();
   const transfer = {
     bankCode: recipient.counterparty_bank_code,
@@ -44,13 +48,25 @@ const SendReview = ({ recipient, amount, balance, narration, onEdit, onSent }: S
     },
     onSuccess: (transfer) => {
       queryClient.setQueryData(transferQueryOptions(transfer.id).queryKey, transfer);
-      onSent(transfer);
     },
   });
 
+  useEffect(() => {
+    if (!send.isPending) return;
+    const timer = setTimeout(() => {
+      setIsSlow(true);
+      void queryClient.invalidateQueries({ queryKey: ["transfers"] });
+      void queryClient.invalidateQueries({ queryKey: ["account"] });
+    }, SLOW_SEND_MS);
+    return () => {
+      clearTimeout(timer);
+      setIsSlow(false);
+    };
+  }, [send.isPending, queryClient]);
+
   const confirm = (pin: string): void => {
     setIsPinOpen(false);
-    send.mutate(pin);
+    send.mutate(pin, { onSuccess: onSent });
   };
 
   return (
@@ -93,6 +109,17 @@ const SendReview = ({ recipient, amount, balance, narration, onEdit, onSent }: S
       >
         {send.isPending ? "Sending…" : `Send ${formatCharge(charges?.total)}`}
       </Button>
+
+      {send.isPending && isSlow && (
+        <p role="status" className="text-center text-bf-meta text-bf-ink-muted">
+          The bank is taking longer than usual to answer. We're still waiting, and your money won't
+          be sent twice. You can leave this page and find the transfer in{" "}
+          <Link to="/transactions" className="text-bf-ink underline">
+            Transactions
+          </Link>
+          .
+        </p>
+      )}
 
       {isChargesError && (
         <p role="alert" className="text-center text-bf-meta text-bf-danger">
