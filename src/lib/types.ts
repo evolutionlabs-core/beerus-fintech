@@ -3,8 +3,6 @@ import type { Account, Customer, Transfer } from "#/db/schema";
 type AccountOverview = Pick<Customer, "name" | "account_number"> &
   Pick<Account, "balance_minor"> & { bank_code: string; bank_name: string };
 
-type CreatedAccount = Omit<AccountOverview, "balance_minor" | "bank_code">;
-
 type TransferListItem = Pick<
   Transfer,
   | "id"
@@ -67,7 +65,6 @@ export type {
   AccountOverview,
   Bank,
   ChargesInput,
-  CreatedAccount,
   MonthSummary,
   Recipient,
   RecipientInput,

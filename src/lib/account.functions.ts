@@ -3,11 +3,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { db } from "#/db/index.server";
 import { accounts, customers } from "#/db/schema";
 
-import { createVirtualAccount, getBankName } from "./beerus.server";
+import { createVirtualAccount } from "./beerus.server";
 import { PIN_PATTERN } from "./pin";
 import { hashPin } from "./pin.server";
 import { setCurrentCustomer } from "./session.server";
-import type { CreatedAccount } from "./types";
 
 type CreateAccountInput = {
   name: string;
@@ -23,7 +22,7 @@ const validateCreateAccount = (input: CreateAccountInput): CreateAccountInput =>
 
 const createAccount = createServerFn({ method: "POST" })
   .validator(validateCreateAccount)
-  .handler(async ({ data }): Promise<CreatedAccount> => {
+  .handler(async ({ data }): Promise<void> => {
     const customerId = crypto.randomUUID();
     const { account_number } = await createVirtualAccount(customerId, data.name);
     const pinHash = await hashPin(data.pin);
@@ -43,7 +42,6 @@ const createAccount = createServerFn({ method: "POST" })
     }
 
     setCurrentCustomer(customerId);
-    return { name: data.name, account_number, bank_name: getBankName() };
   });
 
 export { createAccount };
