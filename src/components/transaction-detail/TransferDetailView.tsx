@@ -1,4 +1,5 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
 
 import { accountOverviewQueryOptions, transferQueryOptions } from "#/lib/queries";
 
@@ -17,6 +18,16 @@ type TransferDetailViewProps = {
 const TransferDetailView = ({ transferId }: TransferDetailViewProps) => {
   const { data: transfer } = useSuspenseQuery(transferQueryOptions(transferId));
   const { data: account } = useSuspenseQuery(accountOverviewQueryOptions);
+  const queryClient = useQueryClient();
+  const lastStatus = useRef(transfer?.status);
+
+  useEffect(() => {
+    const wasPending = lastStatus.current === "pending";
+    lastStatus.current = transfer?.status;
+    if (!wasPending || transfer?.status === "pending") return;
+    void queryClient.invalidateQueries({ queryKey: ["account"] });
+    void queryClient.invalidateQueries({ queryKey: ["transfers"] });
+  }, [queryClient, transfer?.status]);
 
   if (!transfer) return <TransferNotFound />;
 
