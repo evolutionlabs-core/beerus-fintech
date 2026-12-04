@@ -1,17 +1,25 @@
+import { getChargeLabel } from "#/lib/transfers";
 import type { TransferListItem } from "#/lib/types";
 
+import ChargeRow from "./ChargeRow";
 import TransferRow from "./TransferRow";
 
 type TransferGroupProps = {
   label: string;
   transfers: TransferListItem[];
   showCount?: boolean;
+  showCharges?: boolean;
 };
 
 const formatCount = (count: number): string =>
   `${count} ${count === 1 ? "transaction" : "transactions"}`;
 
-const TransferGroup = ({ label, transfers, showCount = false }: TransferGroupProps) => (
+const TransferGroup = ({
+  label,
+  transfers,
+  showCount = false,
+  showCharges = false,
+}: TransferGroupProps) => (
   <div className="flex flex-col gap-2">
     <h3 className="flex items-center gap-3 pt-1 text-bf-label text-bf-ink-muted">
       {label}
@@ -21,11 +29,19 @@ const TransferGroup = ({ label, transfers, showCount = false }: TransferGroupPro
       )}
     </h3>
     <ul className="flex flex-col gap-2">
-      {transfers.map((transfer) => (
-        <li key={transfer.id}>
-          <TransferRow transfer={transfer} />
-        </li>
-      ))}
+      {transfers.map((transfer) => {
+        const chargeLabel = showCharges ? getChargeLabel(transfer) : null;
+        return [
+          <li key={transfer.id}>
+            <TransferRow transfer={transfer} />
+          </li>,
+          chargeLabel && (
+            <li key={`${transfer.id}-charges`}>
+              <ChargeRow transfer={transfer} label={chargeLabel} />
+            </li>
+          ),
+        ];
+      })}
     </ul>
   </div>
 );

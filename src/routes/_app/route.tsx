@@ -1,7 +1,9 @@
-import { Outlet, createFileRoute } from "@tanstack/react-router";
+import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 
 import MobileNav from "#/components/navigation/MobileNav";
 import Sidebar from "#/components/navigation/Sidebar";
+import type { Customer } from "#/db/schema";
+import { getSession } from "#/lib/session.functions";
 
 const AppLayout = () => (
   <div className="flex min-h-dvh">
@@ -16,5 +18,10 @@ const AppLayout = () => (
 );
 
 export const Route = createFileRoute("/_app")({
+  beforeLoad: async (): Promise<{ customer: Customer }> => {
+    const { customer } = await getSession();
+    if (!customer) throw redirect({ to: "/create-account", replace: true });
+    return { customer };
+  },
   component: AppLayout,
 });

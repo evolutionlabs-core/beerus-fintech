@@ -1,3 +1,4 @@
+import { noop } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
 import AsyncBoundary from "#/components/AsyncBoundary";
@@ -25,8 +26,8 @@ const TransactionDetailPage = () => {
 
 export const Route = createFileRoute("/_app/transactions/$transaction_id")({
   loader: ({ context: { queryClient }, params }): void => {
-    queryClient.prefetchQuery(transferQueryOptions(params.transaction_id));
-    queryClient.prefetchQuery(accountOverviewQueryOptions);
+    queryClient.query(transferQueryOptions(params.transaction_id)).catch(noop);
+    queryClient.query(accountOverviewQueryOptions).catch(noop);
   },
   head: () => ({ meta: [{ title: "Transaction · Beerus" }] }),
   component: TransactionDetailPage,

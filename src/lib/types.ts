@@ -11,6 +11,8 @@ type TransferListItem = Pick<
   | "direction"
   | "status"
   | "amount_minor"
+  | "fee_minor"
+  | "stamp_duty_minor"
   | "counterparty_name"
   | "counterparty_bank_name"
   | "narration"
