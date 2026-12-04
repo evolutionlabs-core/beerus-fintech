@@ -2,10 +2,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { and, eq, getColumns } from "drizzle-orm";
 
 import { db } from "#/db/index.server";
-import { transfers } from "#/db/schema";
+import { customers, transfers, type Customer } from "#/db/schema";
 
 import {
   BeerusError,
+  getBankCode,
   getBankName,
   listBanks,
   nameEnquiry,
@@ -72,10 +73,27 @@ const toCharges = (quote: TransferQuote): TransferCharges => ({
   total: quote.total_debit_minor,
 });
 
+const isInApp = (bankCode: string): boolean => bankCode === getBankCode();
+
+const findCustomerRecipient = async (accountNumber: string): Promise<Recipient | null> => {
+  const [customer] = await db
+    .select({ name: customers.name })
+    .from(customers)
+    .where(eq(customers.account_number, accountNumber));
+  if (!customer) return null;
+  return {
+    counterparty_name: customer.name,
+    counterparty_account_number: accountNumber,
+    counterparty_bank_code: getBankCode(),
+    counterparty_bank_name: getBankName(),
+  };
+};
+
 const findRecipient = async ({
   bankCode,
   accountNumber,
 }: RecipientInput): Promise<Recipient | null> => {
+  if (isInApp(bankCode)) return findCustomerRecipient(accountNumber);
   try {
     const account = await nameEnquiry(bankCode, accountNumber);
     return {
@@ -88,6 +106,13 @@ const findRecipient = async ({
     if (error instanceof BeerusError && error.code === "invalid_account") return null;
     throw error;
   }
+};
+
+const rethrowFriendly = (error: unknown): never => {
+  if (error instanceof InsufficientFundsError) {
+    throw new Error("You don't have enough money for this transfer.");
+  }
+  throw error;
 };
 
 const holdFunds = async (
@@ -129,10 +154,7 @@ const holdFunds = async (
       return id;
     });
   } catch (error) {
-    if (error instanceof InsufficientFundsError) {
-      throw new Error("You don't have enough money for this transfer.");
-    }
-    throw error;
+    return rethrowFriendly(error);
   }
 };
 
@@ -181,10 +203,92 @@ const submitTransfer = async (transferId: string, request: TransferRequest): Pro
   }
 };
 
+const sendToBank = async (
+  customerId: string,
+  recipient: Recipient,
+  input: SendMoneyInput,
+): Promise<string> => {
+  const request = toTransferRequest(input, input.narration);
+  const quote = await quoteTransfer(request);
+  const transferId = await holdFunds(customerId, recipient, request, quote);
+  await submitTransfer(transferId, request);
+  return transferId;
+};
+
+const sendInApp = async (
+  sender: Customer,
+  recipient: Recipient,
+  input: SendMoneyInput,
+): Promise<string> => {
+  if (recipient.counterparty_account_number === sender.account_number) {
+    throw new Error("You can't send money to yourself.");
+  }
+  try {
+    return await db.transaction(async (tx) => {
+      const [receiver] = await tx
+        .select({ id: customers.id })
+        .from(customers)
+        .where(eq(customers.account_number, recipient.counterparty_account_number));
+      if (!receiver) throw new Error("This account doesn't exist anymore.");
+
+      const outId = crypto.randomUUID();
+      const inId = crypto.randomUUID();
+      const shared = {
+        channel: "internal",
+        status: "succeeded",
+        amount_minor: input.amountMinor,
+        narration: input.narration,
+        completed_at: new Date(),
+      } as const;
+      await tx.insert(transfers).values([
+        {
+          ...shared,
+          ...recipient,
+          id: outId,
+          customer_id: sender.id,
+          direction: "out",
+          idempotency_key: outId,
+        },
+        {
+          ...shared,
+          id: inId,
+          customer_id: receiver.id,
+          direction: "in",
+          counterparty_name: sender.name,
+          counterparty_account_number: sender.account_number,
+          counterparty_bank_code: getBankCode(),
+          counterparty_bank_name: getBankName(),
+          idempotency_key: inId,
+        },
+      ]);
+      await post(
+        {
+          idempotencyKey: `in-app:${outId}`,
+          transferId: outId,
+          lines: [
+            {
+              accountId: await getCustomerAccountId(sender.id, tx),
+              amountMinor: -input.amountMinor,
+            },
+            {
+              accountId: await getCustomerAccountId(receiver.id, tx),
+              amountMinor: input.amountMinor,
+            },
+          ],
+        },
+        tx,
+      );
+      return outId;
+    });
+  } catch (error) {
+    return rethrowFriendly(error);
+  }
+};
+
 const getBanks = createServerFn({ method: "GET" }).handler(async (): Promise<Bank[]> => {
   await requireCustomer();
-  const ownBank = getBankName();
-  return (await listBanks()).filter((bank) => bank.name !== ownBank);
+  const ownBankCode = getBankCode();
+  return (await listBanks()).filter((bank) => bank.code !== ownBankCode);
 });
 
 const lookupRecipient = createServerFn({ method: "GET" })
@@ -198,6 +302,7 @@ const getCharges = createServerFn({ method: "GET" })
   .validator(validateChargesInput)
   .handler(async ({ data }): Promise<TransferCharges> => {
     await requireCustomer();
+    if (isInApp(data.bankCode)) return { fee: 0n, stampDuty: 0n, total: data.amountMinor };
     return toCharges(await quoteTransfer(toTransferRequest(data)));
   });
 
@@ -208,10 +313,9 @@ const sendMoney = createServerFn({ method: "POST" })
     const recipient = await findRecipient(data);
     if (!recipient) throw new Error("This account doesn't exist anymore.");
 
-    const request = toTransferRequest(data, data.narration);
-    const quote = await quoteTransfer(request);
-    const transferId = await holdFunds(customer.id, recipient, request, quote);
-    await submitTransfer(transferId, request);
+    const transferId = isInApp(data.bankCode)
+      ? await sendInApp(customer, recipient, data)
+      : await sendToBank(customer.id, recipient, data);
 
     const [transfer] = await db
       .select(TRANSFER_DETAIL_FIELDS)

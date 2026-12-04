@@ -4,7 +4,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { db } from "#/db/index.server";
 import { accounts, transfers } from "#/db/schema";
 
-import { getBankName } from "./beerus.server";
+import { getBankCode, getBankName } from "./beerus.server";
 import { toMonthKey } from "./format";
 import { requireCustomer } from "./session.server";
 import type { AccountOverview, MonthSummary, Recipient, TransferListItem } from "./types";
@@ -29,6 +29,7 @@ const getAccountOverview = createServerFn({ method: "GET" }).handler(
       name: customer.name,
       account_number: customer.account_number,
       balance_minor: account.balance_minor,
+      bank_code: getBankCode(),
       bank_name: getBankName(),
     };
   },

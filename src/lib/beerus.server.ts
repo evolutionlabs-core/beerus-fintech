@@ -37,11 +37,11 @@ class BeerusError extends Error {
 }
 
 const getConfig = createServerOnlyFn((): BeerusConfig => {
-  const { BEERUS_URL, BUSINESS_KEY, BANK_NAME } = process.env;
-  if (!BEERUS_URL || !BUSINESS_KEY || !BANK_NAME) {
-    throw new Error("BEERUS_URL, BUSINESS_KEY and BANK_NAME must be defined");
+  const { BEERUS_URL, BUSINESS_KEY, BANK_NAME, BANK_CODE } = process.env;
+  if (!BEERUS_URL || !BUSINESS_KEY || !BANK_NAME || !BANK_CODE) {
+    throw new Error("BEERUS_URL, BUSINESS_KEY, BANK_NAME and BANK_CODE must be defined");
   }
-  return { url: BEERUS_URL, key: BUSINESS_KEY, bankName: BANK_NAME };
+  return { url: BEERUS_URL, key: BUSINESS_KEY, bankName: BANK_NAME, bankCode: BANK_CODE };
 });
 
 const parseMinor = (key: string, value: unknown): unknown =>
@@ -68,6 +68,8 @@ const request = async <T>(path: string, options: RequestOptions = {}): Promise<T
 };
 
 const getBankName = (): string => getConfig().bankName;
+
+const getBankCode = (): string => getConfig().bankCode;
 
 const getBusiness = (): Promise<BeerusBusiness> => request<BeerusBusiness>("/business");
 
@@ -119,6 +121,7 @@ const getCredit = (sessionId: string): Promise<Credit> =>
 
 export {
   BeerusError,
+  getBankCode,
   getBankName,
   getBusiness,
   listAccounts,
