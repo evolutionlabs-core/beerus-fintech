@@ -2,10 +2,12 @@ import { sql } from "drizzle-orm";
 import {
   bigint,
   check,
+  index,
   pgEnum,
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
@@ -16,6 +18,7 @@ const accountKindEnum = pgEnum("account_kind", [
   "in_flight",
   "fees",
   "stamp_duty",
+  "bank_charges",
 ]);
 
 const transferDirectionEnum = pgEnum("direction", ["in", "out"]);
@@ -27,10 +30,24 @@ const accounts = pgTable(
   {
     id: uuid().primaryKey().defaultRandom(),
     account_kind: accountKindEnum().notNull(),
-    customer_id: uuid("customer_id").references(() => customers.id),
+    customer_id: uuid("customer_id")
+      .unique()
+      .references(() => customers.id),
     balance_minor: bigint({ mode: "bigint" }).notNull(),
   },
-  (table) => [check("balance_minor_check", sql`${table.balance_minor} >= 0`)],
+  (table) => [
+    check(
+      "balance_minor_check",
+      sql`${table.account_kind} <> 'customer' OR ${table.balance_minor} >= 0`,
+    ),
+    check(
+      "customer_id_check",
+      sql`(${table.account_kind} = 'customer') = (${table.customer_id} IS NOT NULL)`,
+    ),
+    uniqueIndex("system_account_kind_idx")
+      .on(table.account_kind)
+      .where(sql`${table.account_kind} <> 'customer'`),
+  ],
 );
 
 const customers = pgTable(
@@ -48,47 +65,65 @@ const lines = pgTable(
   "lines",
   {
     id: uuid().primaryKey().defaultRandom(),
-    entry_id: uuid("entry_id").references(() => entries.id),
-    account_id: uuid("account_id").references(() => accounts.id),
+    entry_id: uuid("entry_id")
+      .notNull()
+      .references(() => entries.id),
+    account_id: uuid("account_id")
+      .notNull()
+      .references(() => accounts.id),
     amount_minor: bigint({ mode: "bigint" }).notNull(),
   },
-  (table) => [check("amount_minor_check", sql`${table.amount_minor} != 0`)],
+  (table) => [
+    check("amount_minor_check", sql`${table.amount_minor} != 0`),
+    index("lines_entry_id_idx").on(table.entry_id),
+    index("lines_account_id_idx").on(table.account_id),
+  ],
 );
 
 const transfers = pgTable(
   "transfers",
   {
     id: uuid().primaryKey().defaultRandom(),
-    customer_id: uuid("customer_id").references(() => customers.id),
+    customer_id: uuid("customer_id")
+      .notNull()
+      .references(() => customers.id),
     direction: transferDirectionEnum().notNull(),
     channel: transferChannelEnum().notNull(),
     status: transferStatusEnum().notNull(),
     amount_minor: bigint({ mode: "bigint" }).notNull(),
-    fee_minor: bigint({ mode: "bigint" }).notNull(),
-    stamp_duty_minor: bigint({ mode: "bigint" }).notNull(),
+    fee_minor: bigint({ mode: "bigint" }).notNull().default(0n),
+    stamp_duty_minor: bigint({ mode: "bigint" }).notNull().default(0n),
     counterparty_name: text().notNull(),
     counterparty_account_number: varchar({ length: 10 }).notNull(),
     counterparty_bank_code: text().notNull(),
     counterparty_bank_name: text().notNull(),
     narration: text().notNull(),
     idempotency_key: text().unique().notNull(),
-    session_id: text().unique().notNull(),
+    session_id: text().unique(),
     failure_reason: text(),
     created_at: timestamp({ withTimezone: true }).notNull().defaultNow(),
     completed_at: timestamp({ withTimezone: true }),
   },
   (table) => [
     check("amount_minor_check", sql`${table.amount_minor} > 0`),
+    check("fee_minor_check", sql`${table.fee_minor} >= 0`),
+    check("stamp_duty_minor_check", sql`${table.stamp_duty_minor} >= 0`),
     check("account_number_check", sql`${table.counterparty_account_number} ~ '^[0-9]{10}$'`),
+    index("transfers_customer_id_created_at_idx").on(table.customer_id, table.created_at.desc()),
+    index("transfers_status_idx").on(table.status),
   ],
 );
 
-const entries = pgTable("entries", {
-  id: uuid().primaryKey().defaultRandom(),
-  transfer_id: uuid("transfer_id").references(() => transfers.id),
-  idempotency_key: text().unique().notNull(),
-  posted_at: timestamp({ withTimezone: true }).notNull().defaultNow(),
-});
+const entries = pgTable(
+  "entries",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    transfer_id: uuid("transfer_id").references(() => transfers.id),
+    idempotency_key: text().unique().notNull(),
+    posted_at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("entries_transfer_id_idx").on(table.transfer_id)],
+);
 
 type Account = typeof accounts.$inferSelect;
 type Customer = typeof customers.$inferSelect;
@@ -96,5 +131,15 @@ type Line = typeof lines.$inferSelect;
 type Transfer = typeof transfers.$inferSelect;
 type Entry = typeof entries.$inferSelect;
 
-export { accounts, customers, lines, transfers, entries };
+export {
+  accountKindEnum,
+  transferDirectionEnum,
+  transferChannelEnum,
+  transferStatusEnum,
+  accounts,
+  customers,
+  lines,
+  transfers,
+  entries,
+};
 export type { Account, Customer, Line, Transfer, Entry };

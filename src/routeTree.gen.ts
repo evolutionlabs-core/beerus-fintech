@@ -10,7 +10,9 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteRouteImport } from './routes/_app/route'
+import { Route as OnboardingRouteRouteImport } from './routes/_onboarding/route'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as OnboardingCreateAccountRouteImport } from './routes/_onboarding/create-account'
 import { Route as AppHomeIndexRouteImport } from './routes/_app/home/index'
 import { Route as AppSendIndexRouteImport } from './routes/_app/send/index'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
@@ -23,10 +25,19 @@ const AppRouteRoute = AppRouteRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OnboardingRouteRoute = OnboardingRouteRouteImport.update({
+  id: '/_onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AppRouteRoute,
+} as any)
+const OnboardingCreateAccountRoute = OnboardingCreateAccountRouteImport.update({
+  id: '/create-account',
+  path: '/create-account',
+  getParentRoute: () => OnboardingRouteRoute,
 } as any)
 const AppHomeIndexRoute = AppHomeIndexRouteImport.update({
   id: '/home/',
@@ -67,6 +78,7 @@ const AppSendAmountIndexRoute = AppSendAmountIndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/create-account': typeof OnboardingCreateAccountRoute
   '/transactions/$transaction_id': typeof AppTransactionsTransaction_idRoute
   '/home/': typeof AppHomeIndexRoute
   '/send/': typeof AppSendIndexRoute
@@ -77,6 +89,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
+  '/create-account': typeof OnboardingCreateAccountRoute
   '/transactions/$transaction_id': typeof AppTransactionsTransaction_idRoute
   '/home': typeof AppHomeIndexRoute
   '/send': typeof AppSendIndexRoute
@@ -88,6 +101,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteRouteWithChildren
+  '/_onboarding': typeof OnboardingRouteRouteWithChildren
+  '/_onboarding/create-account': typeof OnboardingCreateAccountRoute
   '/_app/': typeof AppIndexRoute
   '/_app/transactions/$transaction_id': typeof AppTransactionsTransaction_idRoute
   '/_app/home/': typeof AppHomeIndexRoute
@@ -101,6 +116,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/create-account'
     | '/transactions/$transaction_id'
     | '/home/'
     | '/send/'
@@ -111,6 +127,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/create-account'
     | '/transactions/$transaction_id'
     | '/home'
     | '/send'
@@ -121,6 +138,8 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
+    | '/_onboarding'
+    | '/_onboarding/create-account'
     | '/_app/'
     | '/_app/transactions/$transaction_id'
     | '/_app/home/'
@@ -133,6 +152,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRouteRoute: typeof AppRouteRouteWithChildren
+  OnboardingRouteRoute: typeof OnboardingRouteRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -144,12 +164,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_onboarding': {
+      id: '/_onboarding'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof OnboardingRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/': {
       id: '/_app/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRouteRoute
+    }
+    '/_onboarding/create-account': {
+      id: '/_onboarding/create-account'
+      path: '/create-account'
+      fullPath: '/create-account'
+      preLoaderRoute: typeof OnboardingCreateAccountRouteImport
+      parentRoute: typeof OnboardingRouteRoute
     }
     '/_app/home/': {
       id: '/_app/home/'
@@ -229,8 +263,21 @@ const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
   AppRouteRouteChildren,
 )
 
+interface OnboardingRouteRouteChildren {
+  OnboardingCreateAccountRoute: typeof OnboardingCreateAccountRoute
+}
+
+const OnboardingRouteRouteChildren: OnboardingRouteRouteChildren = {
+  OnboardingCreateAccountRoute: OnboardingCreateAccountRoute,
+}
+
+const OnboardingRouteRouteWithChildren = OnboardingRouteRoute._addFileChildren(
+  OnboardingRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   AppRouteRoute: AppRouteRouteWithChildren,
+  OnboardingRouteRoute: OnboardingRouteRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
