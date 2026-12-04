@@ -64,7 +64,7 @@ const LogInForm = () => {
                 autoComplete="username"
                 inputMode="numeric"
                 maxLength={10}
-                placeholder="0000000021"
+                placeholder="10 digits"
                 className="h-12 text-bf-body"
               />
               <FieldError className="text-bf-meta text-bf-danger">

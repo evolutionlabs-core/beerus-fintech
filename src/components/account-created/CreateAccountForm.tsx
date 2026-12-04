@@ -1,16 +1,11 @@
 import { Button, FieldError, Input, Label, TextField } from "@heroui/react";
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import type { FormEvent } from "react";
 
 import { createAccount } from "#/lib/account.functions";
 import { PIN_LENGTH, PIN_PATTERN } from "#/lib/pin";
-import type { CreatedAccount } from "#/lib/types";
-
-type CreateAccountFormProps = {
-  onCreated: (account: CreatedAccount) => void;
-};
 
 type CreateAccountValues = {
   name: string;
@@ -23,13 +18,14 @@ const validatePin = ({ value }: { value: string }): string | undefined =>
 const validateName = ({ value }: { value: string }): string | undefined =>
   value.trim() ? undefined : "Enter your full name.";
 
-const CreateAccountForm = ({ onCreated }: CreateAccountFormProps) => {
+const CreateAccountForm = () => {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const create = useMutation({
     mutationFn: (values: CreateAccountValues) => createAccount({ data: values }),
-    onSuccess: (account) => {
+    onSuccess: () => {
       queryClient.clear();
-      onCreated(account);
+      void navigate({ to: "/home", replace: true });
     },
   });
 
@@ -67,7 +63,7 @@ const CreateAccountForm = ({ onCreated }: CreateAccountFormProps) => {
               className="flex flex-col gap-2"
             >
               <Label className="text-bf-label text-bf-ink">Full name</Label>
-              <Input autoComplete="name" placeholder="Ada Obi" className="h-12 text-bf-body" />
+              <Input autoComplete="name" placeholder="Full name" className="h-12 text-bf-body" />
               <FieldError className="text-bf-meta text-bf-danger">
                 {field.state.meta.errors[0]}
               </FieldError>
