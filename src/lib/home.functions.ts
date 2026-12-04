@@ -34,28 +34,49 @@ const getAccountOverview = createServerFn({ method: "GET" }).handler(
   },
 );
 
+const TRANSFER_LIST_FIELDS = {
+  id: transfers.id,
+  direction: transfers.direction,
+  status: transfers.status,
+  amount_minor: transfers.amount_minor,
+  fee_minor: transfers.fee_minor,
+  stamp_duty_minor: transfers.stamp_duty_minor,
+  counterparty_name: transfers.counterparty_name,
+  counterparty_bank_name: transfers.counterparty_bank_name,
+  narration: transfers.narration,
+  created_at: transfers.created_at,
+};
+
 const getRecentTransfers = createServerFn({ method: "GET" })
   .validator(validateLimit)
   .handler(async ({ data: limit }): Promise<TransferListItem[]> => {
     const customer = await requireCustomer();
     return db
-      .select({
-        id: transfers.id,
-        direction: transfers.direction,
-        status: transfers.status,
-        amount_minor: transfers.amount_minor,
-        fee_minor: transfers.fee_minor,
-        stamp_duty_minor: transfers.stamp_duty_minor,
-        counterparty_name: transfers.counterparty_name,
-        counterparty_bank_name: transfers.counterparty_bank_name,
-        narration: transfers.narration,
-        created_at: transfers.created_at,
-      })
+      .select(TRANSFER_LIST_FIELDS)
       .from(transfers)
       .where(eq(transfers.customer_id, customer.id))
       .orderBy(desc(transfers.created_at))
       .limit(limit);
   });
+
+const getLatestMoneyIn = createServerFn({ method: "GET" }).handler(
+  async (): Promise<TransferListItem | null> => {
+    const customer = await requireCustomer();
+    const [transfer] = await db
+      .select(TRANSFER_LIST_FIELDS)
+      .from(transfers)
+      .where(
+        and(
+          eq(transfers.customer_id, customer.id),
+          eq(transfers.direction, "in"),
+          eq(transfers.status, "succeeded"),
+        ),
+      )
+      .orderBy(desc(transfers.created_at))
+      .limit(1);
+    return transfer ?? null;
+  },
+);
 
 const getMonthSummary = createServerFn({ method: "GET" }).handler(
   async (): Promise<MonthSummary> => {
@@ -127,4 +148,10 @@ const getRecentRecipients = createServerFn({ method: "GET" })
       .limit(limit);
   });
 
-export { getAccountOverview, getMonthSummary, getRecentRecipients, getRecentTransfers };
+export {
+  getAccountOverview,
+  getLatestMoneyIn,
+  getMonthSummary,
+  getRecentRecipients,
+  getRecentTransfers,
+};

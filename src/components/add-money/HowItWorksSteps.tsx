@@ -19,7 +19,7 @@ const getSteps = (account: AccountOverview): Step[] => [
   },
   {
     title: "We'll notify you when it lands",
-    description: "Transfers from ₦10,000 attract ₦50 stamp duty.",
+    description: "Money from any bank arrives in full, with no charges.",
   },
 ];
 
