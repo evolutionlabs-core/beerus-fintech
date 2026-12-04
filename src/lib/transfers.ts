@@ -120,9 +120,7 @@ const FAILURE_REASONS: Record<string, (bank: string) => string> = {
 
 const getFailureReason = (transfer: TransferDetail): string => {
   const reason = transfer.failure_reason ? FAILURE_REASONS[transfer.failure_reason] : undefined;
-  return reason
-    ? reason(transfer.counterparty_bank_name)
-    : "The transfer couldn't be completed";
+  return reason ? reason(transfer.counterparty_bank_name) : "The transfer couldn't be completed";
 };
 
 const getTotalDebited = (transfer: TransferDetail): bigint =>

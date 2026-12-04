@@ -26,8 +26,14 @@ const config = defineConfig({
         "transfers:check": {
           handler: fileURLToPath(new URL("./src/tasks/check-transfers.ts", import.meta.url)),
         },
+        "reconcile:daily": {
+          handler: fileURLToPath(new URL("./src/tasks/reconcile-daily.ts", import.meta.url)),
+        },
       },
-      scheduledTasks: { "*/30 * * * * *": "transfers:check" },
+      scheduledTasks: {
+        "*/30 * * * * *": "transfers:check",
+        "0 30 0 * * *": "reconcile:daily",
+      },
     }),
     tailwindcss(),
     tanstackStart(),
