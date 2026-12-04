@@ -14,7 +14,7 @@ const SidebarUser = ({ name }: SidebarUserProps) => (
       <Avatar.Fallback className="text-bf-meta font-semibold">{getInitials(name)}</Avatar.Fallback>
     </Avatar>
     <span className="min-w-0 flex-1 truncate text-bf-label text-bf-ink">{name}</span>
-    <LogOutButton isIconOnly />
+    <LogOutButton />
   </div>
 );
 

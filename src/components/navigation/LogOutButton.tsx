@@ -5,11 +5,7 @@ import { useNavigate } from "@tanstack/react-router";
 
 import { logOut } from "#/lib/session.functions";
 
-type LogOutButtonProps = {
-  isIconOnly?: boolean;
-};
-
-const LogOutButton = ({ isIconOnly = false }: LogOutButtonProps) => {
+const LogOutButton = () => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const logout = useMutation({
@@ -20,26 +16,17 @@ const LogOutButton = ({ isIconOnly = false }: LogOutButtonProps) => {
     },
   });
 
-  if (isIconOnly) {
-    return (
-      <Button
-        isIconOnly
-        variant="ghost"
-        size="sm"
-        aria-label="Log out"
-        isPending={logout.isPending}
-        onPress={() => logout.mutate()}
-        className="text-bf-ink-muted"
-      >
-        <SignOutIcon size={18} aria-hidden />
-      </Button>
-    );
-  }
-
   return (
-    <Button variant="outline" isPending={logout.isPending} onPress={() => logout.mutate()}>
+    <Button
+      isIconOnly
+      variant="ghost"
+      size="sm"
+      aria-label="Log out"
+      isPending={logout.isPending}
+      onPress={() => logout.mutate()}
+      className="text-bf-ink-muted"
+    >
       <SignOutIcon size={18} aria-hidden />
-      Log out
     </Button>
   );
 };
