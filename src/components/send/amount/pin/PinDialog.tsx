@@ -27,7 +27,7 @@ const PinDialog = ({ onClose, onVerified }: PinDialogProps) => {
 
   const submit = (fullPin: string): void => {
     setIsChecking(true);
-    verifyPin(fullPin).then((isValid) => {
+    void verifyPin(fullPin).then((isValid) => {
       setIsChecking(false);
       if (isValid) {
         onVerified();

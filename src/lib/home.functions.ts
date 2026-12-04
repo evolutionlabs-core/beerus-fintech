@@ -7,7 +7,7 @@ import { accounts, transfers } from "#/db/schema";
 import { getBankCode, getBankName } from "./beerus.server";
 import { getMonthRange, toMonthKey } from "./format";
 import { requireCustomer } from "./session.server";
-import { TRANSFER_LIST_FIELDS } from "./transfers.server";
+import { TRANSFER_LIST_FIELDS, toBigInt } from "./transfers.server";
 import type { AccountOverview, MonthSummary, Recipient, TransferListItem } from "./types";
 
 const validateLimit = (limit: number): number => {
@@ -75,15 +75,15 @@ const getMonthSummary = createServerFn({ method: "GET" }).handler(
       .select({
         money_in_minor:
           sql`coalesce(sum(${transfers.amount_minor}) filter (where ${transfers.direction} = 'in'), 0)::bigint`.mapWith(
-            BigInt,
+            toBigInt,
           ),
         money_out_minor:
           sql`coalesce(sum(${transfers.amount_minor}) filter (where ${transfers.direction} = 'out'), 0)::bigint`.mapWith(
-            BigInt,
+            toBigInt,
           ),
         charges_minor:
           sql`coalesce(sum(${transfers.fee_minor} + ${transfers.stamp_duty_minor}), 0)::bigint`.mapWith(
-            BigInt,
+            toBigInt,
           ),
       })
       .from(transfers)

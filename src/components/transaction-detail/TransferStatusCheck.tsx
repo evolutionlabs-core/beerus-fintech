@@ -16,8 +16,8 @@ const TransferStatusCheck = ({ transferId }: TransferStatusCheckProps) => {
     onSuccess: (transfer) => {
       queryClient.setQueryData(transferQueryOptions(transferId).queryKey, transfer);
       if (transfer?.status === "pending") return;
-      queryClient.invalidateQueries({ queryKey: ["account"] });
-      queryClient.invalidateQueries({ queryKey: ["transfers"] });
+      void queryClient.invalidateQueries({ queryKey: ["account"] });
+      void queryClient.invalidateQueries({ queryKey: ["transfers"] });
     },
   });
 

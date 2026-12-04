@@ -38,7 +38,7 @@ const CreateAccountForm = ({ onCreated }: CreateAccountFormProps) => {
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    form.handleSubmit();
+    void form.handleSubmit();
   };
 
   return (

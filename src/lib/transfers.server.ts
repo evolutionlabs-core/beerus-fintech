@@ -21,4 +21,6 @@ const {
   ...TRANSFER_DETAIL_FIELDS
 } = getColumns(transfers);
 
-export { TRANSFER_DETAIL_FIELDS, TRANSFER_LIST_FIELDS };
+const toBigInt = (value: unknown): bigint => BigInt(String(value));
+
+export { TRANSFER_DETAIL_FIELDS, TRANSFER_LIST_FIELDS, toBigInt };

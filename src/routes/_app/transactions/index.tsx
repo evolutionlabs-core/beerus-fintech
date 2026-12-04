@@ -27,7 +27,7 @@ const TransactionsPage = () => {
   const navigate = Route.useNavigate();
 
   const updateSearch = (next: TransactionsSearch): void => {
-    navigate({ search: (previous) => ({ ...previous, ...next }), replace: true });
+    void navigate({ search: (previous) => ({ ...previous, ...next }), replace: true });
   };
 
   return (

@@ -54,7 +54,6 @@ const getSettleLines = (
 
 const finishSend = (
   transferId: string,
-  outcome: Outcome,
   finish: (tx: Transaction, transfer: Transfer) => Promise<void>,
 ): Promise<FinishResult> =>
   db.transaction(async (tx) => {
@@ -66,7 +65,7 @@ const finishSend = (
   });
 
 const settleTransfer = (transferId: string, outcome: Outcome): Promise<FinishResult> =>
-  finishSend(transferId, outcome, async (tx, transfer) => {
+  finishSend(transferId, async (tx, transfer) => {
     const system = await getSystemAccountIds(tx);
     await post(
       {
@@ -91,7 +90,7 @@ const refundTransfer = (
   reason: string,
   outcome: Outcome,
 ): Promise<FinishResult> =>
-  finishSend(transferId, outcome, async (tx, transfer) => {
+  finishSend(transferId, async (tx, transfer) => {
     const system = await getSystemAccountIds(tx);
     const held = getHeld(transfer);
     await post(
