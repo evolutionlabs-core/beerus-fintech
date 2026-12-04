@@ -1,0 +1,58 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "9fdaedc8-b3e1-4d91-bcbf-7d46c93a3831",
+  "prevIds": ["bcf6d848-c9e5-42b3-828a-0b34abb797ab"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "transfers", "bank_debit_minor"],
+      "writes": [
+        "s|col|public.transfers.bank_debit_minor",
+        "n|col|public.transfers.bank_debit_minor",
+        "e|col|public.transfers.bank_debit_minor"
+      ],
+      "reads": ["n|tbl|public.transfers", "n|sch|public"]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": ["table", "public", "transfers"],
+      "writes": [
+        "s|ck|public.transfers.bank_debit_minor_check",
+        "n|ck|public.transfers.bank_debit_minor_check",
+        "e|ck|public.transfers.bank_debit_minor_check",
+        "n|con|public.transfers.bank_debit_minor_check"
+      ],
+      "reads": ["n|tbl|public.transfers", "n|sch|public", "n|col|public.transfers.bank_debit_minor"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "transfers",
+        "name": "bank_debit_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "transfers",
+        "name": "bank_debit_minor_check",
+        "value": "\"bank_debit_minor\" > 0",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

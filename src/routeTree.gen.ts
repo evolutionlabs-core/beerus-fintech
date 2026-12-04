@@ -13,6 +13,7 @@ import { Route as AppRouteRouteImport } from './routes/_app/route'
 import { Route as OnboardingRouteRouteImport } from './routes/_onboarding/route'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as OnboardingCreateAccountRouteImport } from './routes/_onboarding/create-account'
+import { Route as WebhooksBeerusRouteImport } from './routes/webhooks/beerus'
 import { Route as AppHomeIndexRouteImport } from './routes/_app/home/index'
 import { Route as AppSendIndexRouteImport } from './routes/_app/send/index'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
@@ -38,6 +39,11 @@ const OnboardingCreateAccountRoute = OnboardingCreateAccountRouteImport.update({
   id: '/create-account',
   path: '/create-account',
   getParentRoute: () => OnboardingRouteRoute,
+} as any)
+const WebhooksBeerusRoute = WebhooksBeerusRouteImport.update({
+  id: '/webhooks/beerus',
+  path: '/webhooks/beerus',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AppHomeIndexRoute = AppHomeIndexRouteImport.update({
   id: '/home/',
@@ -79,6 +85,7 @@ const AppSendAmountIndexRoute = AppSendAmountIndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/create-account': typeof OnboardingCreateAccountRoute
+  '/webhooks/beerus': typeof WebhooksBeerusRoute
   '/transactions/$transaction_id': typeof AppTransactionsTransaction_idRoute
   '/home/': typeof AppHomeIndexRoute
   '/send/': typeof AppSendIndexRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/create-account': typeof OnboardingCreateAccountRoute
+  '/webhooks/beerus': typeof WebhooksBeerusRoute
   '/transactions/$transaction_id': typeof AppTransactionsTransaction_idRoute
   '/home': typeof AppHomeIndexRoute
   '/send': typeof AppSendIndexRoute
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteRouteWithChildren
   '/_onboarding': typeof OnboardingRouteRouteWithChildren
   '/_onboarding/create-account': typeof OnboardingCreateAccountRoute
+  '/webhooks/beerus': typeof WebhooksBeerusRoute
   '/_app/': typeof AppIndexRoute
   '/_app/transactions/$transaction_id': typeof AppTransactionsTransaction_idRoute
   '/_app/home/': typeof AppHomeIndexRoute
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/create-account'
+    | '/webhooks/beerus'
     | '/transactions/$transaction_id'
     | '/home/'
     | '/send/'
@@ -128,6 +138,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/create-account'
+    | '/webhooks/beerus'
     | '/transactions/$transaction_id'
     | '/home'
     | '/send'
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/_onboarding'
     | '/_onboarding/create-account'
+    | '/webhooks/beerus'
     | '/_app/'
     | '/_app/transactions/$transaction_id'
     | '/_app/home/'
@@ -153,6 +165,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRouteRoute: typeof AppRouteRouteWithChildren
   OnboardingRouteRoute: typeof OnboardingRouteRouteWithChildren
+  WebhooksBeerusRoute: typeof WebhooksBeerusRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -184,6 +197,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/create-account'
       preLoaderRoute: typeof OnboardingCreateAccountRouteImport
       parentRoute: typeof OnboardingRouteRoute
+    }
+    '/webhooks/beerus': {
+      id: '/webhooks/beerus'
+      path: '/webhooks/beerus'
+      fullPath: '/webhooks/beerus'
+      preLoaderRoute: typeof WebhooksBeerusRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_app/home/': {
       id: '/_app/home/'
@@ -278,6 +298,7 @@ const OnboardingRouteRouteWithChildren = OnboardingRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   AppRouteRoute: AppRouteRouteWithChildren,
   OnboardingRouteRoute: OnboardingRouteRouteWithChildren,
+  WebhooksBeerusRoute: WebhooksBeerusRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
